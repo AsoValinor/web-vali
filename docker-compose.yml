@@ -1,0 +1,34 @@
+# ============================================================
+# Base de datos local (PostgreSQL) para desarrollo.
+#
+# "La base de datos de Vercel" es PostgreSQL (por debajo usan Neon),
+# así que este contenedor es una réplica fiel de lo que correrá
+# en producción.
+#
+# Uso:
+#   docker compose up -d      -> arrancar
+#   docker compose down       -> parar (los datos se conservan)
+#   docker compose down -v    -> parar Y BORRAR los datos
+# ============================================================
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    container_name: valinor-db
+    environment:
+      POSTGRES_USER: valinor
+      POSTGRES_PASSWORD: valinor
+      POSTGRES_DB: valinor
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U valinor -d valinor"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:

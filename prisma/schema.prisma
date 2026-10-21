@@ -1,0 +1,108 @@
+// ============================================================
+// Esquema de la base de datos (Prisma).
+//
+// "generator"  -> crea el cliente de Node que usarás en el código.
+// "datasource" -> dice a Prisma a qué base de datos conectarse
+//                 (la URL sale de .env).
+// "model"      -> cada model es una tabla; cada campo, una columna.
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Las opciones del desplegable "Tipo de socio".
+enum TipoSocio {
+  ORDINARIO
+  ORDINARIO_EXENCION_LIMPIEZA
+  ALIADO
+}
+
+// Estado de la solicitud durante el proceso de admisión.
+//
+// PENDIENTE  -> está en el panel de admisiones (la junta aún no la resolvió).
+// ACEPTADA   -> la junta la marcó como tramitada: ya tiene el rol y NO
+//              vuelve a aparecer en el panel.
+// RECHAZADA  -> acumuló 3 votos en contra. La junta puede "reactivarla"
+//              (vuelve a PENDIENTE y se borran los votos), pero SOLO
+//              mientras no se cumplan los 7 días.
+enum EstadoSolicitud {
+  PENDIENTE
+  ACEPTADA
+  RECHAZADA
+}
+
+// Una fila = una solicitud de alta enviada desde /no-socio.
+model SolicitudSocio {
+  id String @id @default(cuid())
+
+  // --- Identidad de Discord -------------------------------------
+  // NO se piden en el formulario: los leemos de la sesión del usuario,
+  // que ya ha iniciado sesión con Discord antes de llegar aquí.
+  discordId String // el ID real, immutable
+  discordNombre String? // su nombre de usuario en Discord
+
+  // --- Datos del formulario -------------------------------------
+  email String
+  nombre String
+  apellidos String
+  dniNie String
+  fechaNacimiento DateTime
+  tipoSocio TipoSocio
+  telefono String
+
+  // --- Las 3 preguntas ------------------------------------------
+  comoNosConociste String // 1
+  porqueQuieres String // 2
+  presentacion String? // 3 (opcional)
+
+  // --- Control del proceso de admisión --------------------------
+  estado EstadoSolicitud @default(PENDIENTE)
+
+  // Fecha límite de la votación: createdAt + 7 días. Se guarda en la BD
+  // (no se recalcula) para que el límite sea estable y no dependa de
+  // cuándo se consulte.
+  fechaLimite DateTime
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relación: una solicitud puede tener varios votos en contra.
+  votos VotoContra[]
+
+  // Índice para filtrar rápidamente las pendientes desde el panel.
+  @@index([estado])
+  // Índice para buscar todas las solicitudes de un usuario concreto.
+  @@index([discordId])
+}
+
+// Un voto en contra de una solicitud.
+//
+// ANONIMATO: `discordIdVotante` se guarda SOLO para impedir que el mismo
+// socio vote dos veces a la misma persona. NUNCA se muestra en la
+// interfaz, ni a la junta. El motivo sí es visible (es anónimo).
+model VotoContra {
+  id String @id @default(cuid())
+
+  // A qué solicitud corresponde este voto.
+  solicitudId String
+  solicitud SolicitudSocio @relation(fields: [solicitudId], references: [id], onDelete: Cascade)
+
+  // Quién votó. Solo para deduplicar; jamás se expone.
+  discordIdVotante String
+
+  // El motivo: lo único que se muestra de este voto.
+  motivo String
+
+  createdAt DateTime @default(now())
+
+  // Un socio = un voto por solicitud.
+  @@unique([solicitudId, discordIdVotante])
+  // Índice para contar los votos de una solicitud rápido.
+  @@index([solicitudId])
+}

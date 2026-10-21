@@ -1,0 +1,203 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #0d0d14;
+  color: #e6e6ef;
+}
+
+/* ---------- estados (sin sesión / sin rol) ---------- */
+.wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.card {
+  background: #ffffff08;
+  border: 1px solid #ffffff14;
+  border-radius: 16px;
+  padding: 2rem;
+}
+
+.wrapper .card {
+  max-width: 480px;
+  width: 100%;
+  text-align: center;
+  padding: 2.5rem;
+}
+
+.title {
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 0.75rem;
+}
+
+.text {
+  color: #9a9aad;
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+}
+
+.link {
+  color: #5865f2;
+  font-weight: 600;
+}
+
+/* ---------- cabecera ---------- */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 2rem;
+  border-bottom: 1px solid #ffffff12;
+}
+
+.logo {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #fff;
+}
+.logo span {
+  color: #5865f2;
+}
+
+.userBox {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.username {
+  font-size: 0.95rem;
+  color: #c9c9d6;
+}
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid #23a559;
+}
+
+.btn {
+  background: transparent;
+  border: 1px solid #ffffff26;
+  color: #c9c9d6;
+  border-radius: 8px;
+  padding: 0.55rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ---------- contenido ---------- */
+.content {
+  flex: 1;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+  width: 100%;
+}
+
+.welcome {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.badge {
+  display: inline-block;
+  background: #23a55926;
+  border: 1px solid #23a55966;
+  color: #23a559;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  margin-bottom: 1rem;
+}
+
+.title span {
+  color: #23a559;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
+}
+
+.cardTitle {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+  color: #fff;
+  /* Deja sitio para el globo de notificación al lado del título. */
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Globo rojo con el número de votaciones abiertas. */
+.globo {
+  background: #e05252;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Suave animación para que llame la atención sin ser molesta. */
+  animation: globoPulso 2s ease-in-out infinite;
+}
+
+@keyframes globoPulso {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+/* Respeta a quien tenga reducido el movimiento (accesibilidad). */
+@media (prefers-reduced-motion: reduce) {
+  .globo {
+    animation: none;
+  }
+}
+
+.cardText {
+  font-size: 0.92rem;
+  color: #9a9aad;
+  line-height: 1.6;
+  margin: 0 0 0.85rem;
+}
+
+.cardLink {
+  display: inline-block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #5865f2;
+}
+.cardLink:hover {
+  color: #7c86f5;
+}
+
+.footer {
+  text-align: center;
+  padding: 2rem;
+  font-size: 0.85rem;
+  color: #6b6b80;
+  border-top: 1px solid #ffffff12;
+}

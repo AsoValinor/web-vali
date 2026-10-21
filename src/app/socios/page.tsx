@@ -1,0 +1,153 @@
+import Link from "next/link";
+import Image from "next/image";
+import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
+import { signOutAction } from "@/lib/actions";
+import { prisma } from "@/lib/db";
+import styles from "./socios.module.css";
+
+/**
+ * Página principal de Socios.
+ * Es el destino del login. Aquí se decide hacia dónde va cada usuario:
+ * - Sin sesión -> se le pide que inicie sesión.
+ * - Sesión sin rol de Socio -> redirect a /no-socio.
+ * - Sesión con rol Socio -> contenido exclusivo.
+ */
+export default async function SociosPage() {
+  const session = await auth();
+  const user = session?.user as
+    | { name?: string; image?: string; isSocio?: boolean; discordId?: string }
+    | undefined;
+
+  // No hay sesión -> que inicie desde la home.
+  if (!user) {
+    return (
+      <main className={styles.wrapper}>
+        <div className={styles.card}>
+          <h1 className={styles.title}>👥 Zona de Socios</h1>
+          <p className={styles.text}>
+            Inicia sesión con tu cuenta de Discord para entrar.
+          </p>
+          <Link href="/" className={styles.link}>
+            ← Volver al inicio
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  // Sesión pero sin rol -> redirigimos de verdad a /no-socio.
+  if (!user.isSocio) {
+    redirect("/no-socio");
+  }
+
+  // Es Socio -> contenido principal.
+
+  // ¿Cuántas votaciones le quedan a ESTE socio? Contamos solo las que:
+  //   1. Siguen PENDIENTE.
+  //   2. Aún no se les ha pasado la fecha límite.
+  //   3. Él todavía NO ha votado en contra. (Un socio solo puede votar
+  //      una vez cada solicitud, así que las que ya votó no le sirven.)
+  // Así el globo no engaña: el número es el de votos que de verdad puede
+  // emitir todavía.
+  const votacionesDisponibles = await prisma.solicitudSocio.count({
+    where: {
+      estado: "PENDIENTE",
+      fechaLimite: { gt: new Date() },
+      // "NOT votos.some" = "excluye las que tengan AL MENOS UN voto mío".
+      NOT: {
+        votos: { some: { discordIdVotante: user.discordId } },
+      },
+    },
+  });
+
+  return (
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <div className={styles.logo}>
+          Asociación<span> VALINOR </span>Elkartea
+        </div>
+        <div className={styles.userBox}>
+          {user.image && (
+            <Image
+              src={user.image}
+              alt={user.name ?? "Avatar"}
+              width={34}
+              height={34}
+              className={styles.avatar}
+            />
+          )}
+          <span className={styles.username}>{user.name}</span>
+          <form action={signOutAction}>
+            <button type="submit" className={styles.btn}>
+              Salir
+            </button>
+          </form>
+        </div>
+      </header>
+
+      <main className={styles.content}>
+        <div className={styles.welcome}>
+          <span className={styles.badge}>👥 Socio</span>
+          <h1 className={styles.title}>
+            ¡Bienvenido, <span>{user.name}</span>!
+          </h1>
+          <p className={styles.text}>
+            Esta es tu zona como socio de la asociación. Aquí encontrarás todo
+            el contenido exclusivo.
+          </p>
+        </div>
+
+        <div className={styles.grid}>
+          <div className={styles.card}>
+            <h3 className={styles.cardTitle}>
+              🗳️ Admisiones
+              {votacionesDisponibles > 0 && (
+                <span
+                  className={styles.globo}
+                  aria-label={`${votacionesDisponibles} votaciones abiertas`}
+                >
+                  {votacionesDisponibles}
+                </span>
+              )}
+            </h3>
+            <p className={styles.cardText}>
+              {votacionesDisponibles > 0
+                ? `Hay ${votacionesDisponibles} ${
+                    votacionesDisponibles === 1
+                      ? "solicitud esperando"
+                      : "solicitudes esperando"
+                  } tu voto.`
+                : "No hay admisiones abiertas ahora mismo."}
+            </p>
+            <Link href="/socios/admisiones" className={styles.cardLink}>
+              Entrar al panel →
+            </Link>
+          </div>
+          <div className={styles.card}>
+            <h3 className={styles.cardTitle}>📅 Eventos</h3>
+            <p className={styles.cardText}>
+              Consulta las próximas actividades y apúntate.
+            </p>
+          </div>
+          <div className={styles.card}>
+            <h3 className={styles.cardTitle}>📰 Novedades</h3>
+            <p className={styles.cardText}>
+              Las últimas noticias y anuncios de la asociación.
+            </p>
+          </div>
+          <div className={styles.card}>
+            <h3 className={styles.cardTitle}>📁 Documentos</h3>
+            <p className={styles.cardText}>
+              Estatutos, actas y material solo para socios.
+            </p>
+          </div>
+        </div>
+      </main>
+
+      <footer className={styles.footer}>
+        © {new Date().getFullYear()} Asociación Valinor Elkartea
+      </footer>
+    </div>
+  );
+}

@@ -1,0 +1,209 @@
+/**
+ * Validación del formulario de alta.
+ *
+ * Cada función recibe el valor del campo y devuelve:
+ *   - `null`  -> el valor es correcto
+ *   - un string -> el mensaje de error que se muestra al usuario
+ *
+ * Se ejecuta SIEMPRE en el servidor (dentro de la server action).
+ * La validación del navegador (atributo `required`) es solo cosmética:
+ * cualquiera puede enviar el formulario a mano, así que no te fíes de ella.
+ */
+
+// Letras del DNI, en el orden fijado por la normativa española.
+const LETRAS_DNI = "TRWAGMYFPDXBNJZSQVHLCKE";
+
+// Edad mínima para darse de alta. Cámbialo si tu asociación lo requiere.
+const EDAD_MINIMA = 16;
+
+function soloContenido(valor: FormDataEntryValue | null): string {
+  return typeof valor === "string" ? valor.trim() : "";
+}
+
+export function validarEmail(valor: string): string | null {
+  if (!valor) return "El email es obligatorio.";
+  // Comprobación básica: algo@algo.algo
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(valor)) {
+    return "El email no tiene un formato válido.";
+  }
+  return null;
+}
+
+export function validarTextoRequerido(
+  valor: string,
+  etiqueta: string,
+  min = 2
+): string | null {
+  if (!valor) return `${etiqueta} es obligatorio.`;
+  if (valor.length < min) {
+    return `${etiqueta} debe tener al menos ${min} caracteres.`;
+  }
+  return null;
+}
+
+/**
+ * Valida DNI y NIE calculando la letra controladora.
+ * DNI:  8 dígitos + letra          -> 12345678A
+ * NIE:  X/Y/Z + 7 dígitos + letra  -> X1234567A
+ */
+export function validarDniNie(valor: string): string | null {
+  if (!valor) return "El DNI/NIE es obligatorio.";
+  const v = valor.toUpperCase().replace(/\s/g, "");
+
+  const dni = /^(\d{8})([A-Z])$/.exec(v);
+  if (dni) {
+    const letraEsperada = LETRAS_DNI[parseInt(dni[1], 10) % 23];
+    if (dni[2] !== letraEsperada) {
+      return `La letra del DNI no es correcta. Debería terminar en "${letraEsperada}".`;
+    }
+    return null;
+  }
+
+  const nie = /^([XYZ])(\d{7})([A-Z])$/.exec(v);
+  if (nie) {
+    // En el NIE, la X/Y/Z equivale a un dígito al empezar a contar.
+    const prefijo = { X: "0", Y: "1", Z: "2" } as const;
+    const num = parseInt(prefijo[nie[1] as keyof typeof prefijo] + nie[2], 10);
+    const letraEsperada = LETRAS_DNI[num % 23];
+    if (nie[3] !== letraEsperada) {
+      return `La letra del NIE no es correcta. Debería terminar en "${letraEsperada}".`;
+    }
+    return null;
+  }
+
+  return "Formato no válido. Usa 12345678A (DNI) o X1234567A (NIE).";
+}
+
+/** Comprueba que sea una fecha real, en el pasado y con la edad mínima. */
+export function validarFechaNacimiento(valor: string): string | null {
+  if (!valor) return "La fecha de nacimiento es obligatoria.";
+
+  const fecha = new Date(valor);
+  if (Number.isNaN(fecha.getTime())) {
+    return "La fecha de nacimiento no es válida.";
+  }
+
+  const ahora = new Date();
+  if (fecha > ahora) {
+    return "La fecha de nacimiento no puede ser en el futuro.";
+  }
+
+  // Calculamos la edad teniendo en cuenta si ya cumplió años este año.
+  let edad = ahora.getFullYear() - fecha.getFullYear();
+  const mes = ahora.getMonth() - fecha.getMonth();
+  if (mes < 0 || (mes === 0 && ahora.getDate() < fecha.getDate())) {
+    edad--;
+  }
+
+  if (edad < EDAD_MINIMA) {
+    return `Hay que tener al menos ${EDAD_MINIMA} años para asociarse.`;
+  }
+  return null;
+}
+
+/** Teléfono español: 9 dígitos, empieza por 6-9 (móvil o fijo). */
+export function validarTelefono(valor: string): string | null {
+  if (!valor) return "El teléfono es obligatorio.";
+  const limpio = valor.replace(/[\s\-\.]/g, "").replace(/^\+34/, "");
+  if (!/^[6-9]\d{8}$/.test(limpio)) {
+    return "El teléfono debe tener 9 dígitos (ejemplo: 612345678).";
+  }
+  return null;
+}
+
+/** Texto largo (las preguntas). `min` protege de respuestas vacías tipo "a". */
+export function validarPregunta(
+  valor: string,
+  etiqueta: string,
+  { requerida = true, min = 10 }: { requerida?: boolean; min?: number } = {}
+): string | null {
+  if (!valor) {
+    return requerida ? `${etiqueta} es obligatoria.` : null;
+  }
+  if (valor.length < min) {
+    return `${etiqueta} necesita al menos ${min} caracteres.`;
+  }
+  return null;
+}
+
+// ---- Opciones del desplegable "Tipo de socio" -------------------------
+// El `valor` coincide con el enum del esquema de Prisma, así que lo que
+// llega a la base de datos ya viene normalizado.
+export const TIPOS_SOCIO = [
+  {
+    valor: "ORDINARIO",
+    etiqueta: "Ordinario",
+    descripcion: "Cuota estándar de socio.",
+  },
+  {
+    valor: "ORDINARIO_EXENCION_LIMPIEZA",
+    etiqueta: "Ordinario + exención de limpieza",
+    descripcion: "Sin el turno de limpieza mensual.",
+  },
+  {
+    valor: "ALIADO",
+    etiqueta: "Aliado",
+    descripcion: "Cuota elevada para sostener la asociación.",
+  },
+] as const;
+
+export type TipoSocioValor = (typeof TIPOS_SOCIO)[number]["valor"];
+
+/**
+ * Valida TODOS los campos del formulario de una vez.
+ * Devuelve un objeto con los errores campo a campo; si está vacío,
+ * el formulario es válido.
+ */
+export function validarFormularioSocio(formData: FormData) {
+  const valores = {
+    email: soloContenido(formData.get("email")),
+    nombre: soloContenido(formData.get("nombre")),
+    apellidos: soloContenido(formData.get("apellidos")),
+    dniNie: soloContenido(formData.get("dniNie")),
+    fechaNacimiento: soloContenido(formData.get("fechaNacimiento")),
+    tipoSocio: soloContenido(formData.get("tipoSocio")),
+    telefono: soloContenido(formData.get("telefono")),
+    comoNosConociste: soloContenido(formData.get("comoNosConociste")),
+    porqueQuieres: soloContenido(formData.get("porqueQuieres")),
+    presentacion: soloContenido(formData.get("presentacion")),
+  };
+
+  const errores: Record<string, string> = {};
+  const add = (campo: string, error: string | null) => {
+    if (error) errores[campo] = error;
+  };
+
+  add("email", validarEmail(valores.email));
+  add("nombre", validarTextoRequerido(valores.nombre, "El nombre"));
+  add("apellidos", validarTextoRequerido(valores.apellidos, "Los apellidos"));
+  add("dniNie", validarDniNie(valores.dniNie));
+  add("fechaNacimiento", validarFechaNacimiento(valores.fechaNacimiento));
+  add("telefono", validarTelefono(valores.telefono));
+
+  // El desplegable solo admite las opciones conocidas.
+  const tiposValidos = TIPOS_SOCIO.map((t) => t.valor);
+  if (!tiposValidos.includes(valores.tipoSocio as TipoSocioValor)) {
+    errores.tipoSocio = "Elige un tipo de socio.";
+  }
+
+  add(
+    "comoNosConociste",
+    validarPregunta(valores.comoNosConociste, "Esta pregunta", { min: 10 })
+  );
+  add(
+    "porqueQuieres",
+    validarPregunta(valores.porqueQuieres, "Esta pregunta", { min: 10 })
+  );
+  // La tercera es opcional: si la rellena, al menos que tenga sentido.
+  add(
+    "presentacion",
+    validarPregunta(valores.presentacion, "Esta pregunta", {
+      requerida: false,
+      min: 10,
+    })
+  );
+
+  return { valores, errores };
+}
+
+export { soloContenido };
