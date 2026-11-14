@@ -16,7 +16,18 @@ import styles from "./socios.module.css";
 export default async function SociosPage() {
   const session = await auth();
   const user = session?.user as
-    | { name?: string; image?: string; isSocio?: boolean; discordId?: string }
+    | {
+        name?: string;
+        image?: string;
+        isSocio?: boolean;
+        discordId?: string;
+        /** true si tiene el rol "Junta Directiva". Se usa para OCULTAR
+         *  la tarjeta de búsqueda de actividades: lo que no se muestra,
+         *  no se puede pinchar. (La comprobación de verdad está igual
+         *  dentro de /socios/actividades/page.tsx, que es quien protege
+         *  los datos.) */
+        esJunta?: boolean;
+      }
     | undefined;
 
   // No hay sesión -> que inicie desde la home.
@@ -124,12 +135,48 @@ export default async function SociosPage() {
               Entrar al panel →
             </Link>
           </div>
+          {/* --- Tarjeta 1: REGISTRAR actividad --------------------------
+              Cualquier socio puede registrar: por eso no lleva condición. */}
           <div className={styles.card}>
-            <h3 className={styles.cardTitle}>📅 Eventos</h3>
+            <h3 className={styles.cardTitle}>📝 Registro de actividad</h3>
             <p className={styles.cardText}>
-              Consulta las próximas actividades y apúntate.
+              Apunta una actividad nueva: excursiones, talleres, limpiezas,
+              reuniones… Tú quedas como responsable.
             </p>
+            <Link
+              href="/socios/actividades/nueva"
+              className={styles.cardLink}
+            >
+              Registrar actividad →
+            </Link>
           </div>
+
+          {/* --- Tarjeta 2: BUSCAR actividades --------------------------
+              SOLO para la Junta Directiva. Dos defensas, una delante y
+              otra detrás:
+
+              1. Esta condición evita que el enlace ni siquiera se pinte
+                 para el resto de socios (no ven la puerta).
+              2. La página /socios/actividades vuelve a comprobarlo en el
+                 servidor y redirige a quien no es junta. Si alguien
+                 escribiera la URL a mano o entrara por el historial del
+                 navegador, igual no pasa. Esto es lo que protege los
+                 datos de verdad; lo de arriba solo es cortesía visual.
+
+              Nunca te fíes SOLO de ocultar el botón: cualquiera puede
+              escribir la dirección directamente. */}
+          {user.esJunta && (
+            <div className={styles.card}>
+              <h3 className={styles.cardTitle}>🔍 Buscar actividades</h3>
+              <p className={styles.cardText}>
+                Consulta el histórico completo con filtros por tipo de
+                actividad y rango de fechas. Sección de la junta.
+              </p>
+              <Link href="/socios/actividades" className={styles.cardLink}>
+                Abrir listado →
+              </Link>
+            </div>
+          )}
           <div className={styles.card}>
             <h3 className={styles.cardTitle}>📰 Novedades</h3>
             <p className={styles.cardText}>

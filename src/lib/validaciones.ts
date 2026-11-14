@@ -14,7 +14,7 @@
 const LETRAS_DNI = "TRWAGMYFPDXBNJZSQVHLCKE";
 
 // Edad mínima para darse de alta. Cámbialo si tu asociación lo requiere.
-const EDAD_MINIMA = 16;
+const EDAD_MINIMA = 14;
 
 function soloContenido(valor: FormDataEntryValue | null): string {
   return typeof valor === "string" ? valor.trim() : "";
@@ -133,17 +133,17 @@ export const TIPOS_SOCIO = [
   {
     valor: "ORDINARIO",
     etiqueta: "Ordinario",
-    descripcion: "Cuota estándar de socio.",
+    descripcion: "Cuota estándar de socio (20€/Mes).",
   },
   {
     valor: "ORDINARIO_EXENCION_LIMPIEZA",
     etiqueta: "Ordinario + exención de limpieza",
-    descripcion: "Sin el turno de limpieza mensual.",
+    descripcion: "Sin el turno de limpieza mensual (25€/Mes).",
   },
   {
     valor: "ALIADO",
     etiqueta: "Aliado",
-    descripcion: "Cuota elevada para sostener la asociación.",
+    descripcion: "Cuota pensada para personas con menor disponibilidad (60€/Año).",
   },
 ] as const;
 
@@ -207,3 +207,82 @@ export function validarFormularioSocio(formData: FormData) {
 }
 
 export { soloContenido };
+
+// ---------------------------------------------------------------------------
+// Formulario de registro de actividades
+// ---------------------------------------------------------------------------
+
+// Opciones del desplegable "Tipo de actividad".
+// Mismo truco que con TIPOS_SOCIO: `valor` coincide con el enum de Prisma,
+// así que lo que llegue a la base de datos ya viene sin tener que convertir.
+//
+// Para añadir un tipo nuevo: añádelo aquí Y en `enum TipoActividad` de
+// prisma/schema.prisma, y luego `npx prisma migrate dev`.
+export const TIPOS_ACTIVIDAD = [
+  { valor: "JUEGOS_MES", etiqueta: "Juegos de Mesa" },
+  { valor: "WARGAME", etiqueta: "WarGame" },
+  { valor: "ROL", etiqueta: "Juegos de Rol" },
+  { valor: "TALLER", etiqueta: "Taller" },
+  { valor: "LIMPIEZA", etiqueta: "Limpieza" },
+  { valor: "REUNION", etiqueta: "Reunión" },
+  { valor: "OTROS", etiqueta: "Otros" },
+] as const;
+
+export type TipoActividadValor = (typeof TIPOS_ACTIVIDAD)[number]["valor"];
+
+/**
+ * Valida la fecha de la ACTIVIDAD (no la de registro).
+ *
+ * Se acepta cualquier día real. Solo se rechazan fechas a más de 1 año en
+ * el futuro: no es una regla de negocio, es una red de seguridad contra
+ * erratas tipo "2996" que dejarían un registro huérfano en el histórico.
+ */
+export function validarFechaActividad(valor: string): string | null {
+  if (!valor) return "La fecha de la actividad es obligatoria.";
+
+  const fecha = new Date(valor);
+  if (Number.isNaN(fecha.getTime())) {
+    return "La fecha no es válida.";
+  }
+
+  // Un año por delante como máximo. Si tu asociación programa con más
+  // antelación, sube este número.
+  const limite = new Date();
+  limite.setFullYear(limite.getFullYear() + 1);
+  if (fecha > limite) {
+    return "Esa fecha parece una errata (más de un año a futuro).";
+  }
+
+  return null;
+}
+
+/**
+ * Valida TODOS los campos del formulario de actividad.
+ * Devuelve los valores recortados y los errores campo a campo,
+ * con la misma forma que `validarFormularioSocio`.
+ */
+export function validarFormularioActividad(formData: FormData) {
+  const valores = {
+    nombre: soloContenido(formData.get("nombre")),
+    tipo: soloContenido(formData.get("tipo")),
+    fecha: soloContenido(formData.get("fecha")),
+  };
+
+  const errores: Record<string, string> = {};
+  const add = (campo: string, error: string | null) => {
+    if (error) errores[campo] = error;
+  };
+
+  add("nombre", validarTextoRequerido(valores.nombre, "El nombre", 3));
+  add("fecha", validarFechaActividad(valores.fecha));
+
+  // El desplegable solo admite las opciones conocidas. Esto es importante:
+  // sin esta comprobación, quien envíe el formulario a mano podría meter
+  // cualquier texto y ensuciar el enum de la base de datos.
+  const tiposValidos = TIPOS_ACTIVIDAD.map((t) => t.valor);
+  if (!tiposValidos.includes(valores.tipo as TipoActividadValor)) {
+    errores.tipo = "Elige un tipo de actividad.";
+  }
+
+  return { valores, errores };
+}

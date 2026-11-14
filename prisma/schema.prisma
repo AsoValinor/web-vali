@@ -81,6 +81,82 @@ model SolicitudSocio {
   @@index([discordId])
 }
 
+// Las opciones del desplegable "Tipo de actividad".
+// El valor en MAYÚSCULAS coincide con lo que espera el formulario y con lo
+// que se guarda en la BD, así que no hay que convertir nada por el camino.
+enum TipoActividad {
+  EXCURSION
+  CHARLA
+  TALLER
+  LIMPIEZA
+  REUNION
+  EVENTO_SOCIAL
+}
+
+// Una fila = una actividad registrada desde /socios/actividades/nueva.
+model Actividad {
+  id String @id @default(cuid())
+
+  // --- Datos de la actividad ------------------------------------
+  nombre String
+  tipo TipoActividad
+
+  // La fecha se escribe A MANO, no se toma del reloj del servidor.
+  // Motivo: la actividad puede ser de hoy pero registrarse mañana, y
+  // entonces quedaría mal en el histórico si usáramos la fecha de envío.
+  fecha DateTime
+
+  // --- Quién la registró (responsable) ---------------------------
+  // Se lee de la sesión: NUNCA se pide en el formulario, para que no se
+  // pueda cambiar a mano. Se guarda el ID (inmutable) y el nombre del
+  // momento (una copia legible por si el usuario cambia de apodo).
+  responsableId String
+  responsableNombre String?
+
+  // --- Participantes --------------------------------------------
+  // Relación 1 a N: una actividad, muchos participantes. Se modela como
+  // tabla aparte (y no como lista de IDs) porque cada participante tiene
+  // su propio nombre fotografiado.
+  participantes ParticipanteActividad[]
+
+  // Cuándo se registró REALMENTE, aunque la actividad sea de otra fecha.
+  // Sirve para auditar: "quién y cuándo metió este registro".
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Índices: sin ellos, filtrar por fecha o tipo obligaría a revisar
+  // tabla entera cada vez. Con ellos, la consulta directa a la fila.
+  @@index([fecha])
+  @@index([tipo])
+}
+
+// Un socio apuntado a una actividad.
+model ParticipanteActividad {
+  id String @id @default(cuid())
+
+  // A qué actividad pertenece. `onDelete: Cascade` significa: si borras la
+  // actividad, sus participantes se borran solos. Sin esto quedarían
+  // "huérfanos": filas que apuntan a algo que ya no existe.
+  actividadId String
+  actividad Actividad @relation(fields: [actividadId], references: [id], onDelete: Cascade)
+
+  // ID real de Discord: es lo único que no cambia jamás.
+  discordId String
+
+  // Fotografía del nombre en el momento de apuntarse. Si mañana la persona
+  // cambia de apodo o se va del servidor, el histórico sigue siendo legible.
+  nombre String
+
+  createdAt DateTime @default(now())
+
+  // Un socio solo puede salir UNA vez en cada actividad: si marca la
+  // casilla dos veces (o intenta meterlo a mano), la BD lo rechaza.
+  @@unique([actividadId, discordId])
+
+  // Acelera el "cuántos participantes tiene esta actividad".
+  @@index([actividadId])
+}
+
 // Un voto en contra de una solicitud.
 //
 // ANONIMATO: `discordIdVotante` se guarda SOLO para impedir que el mismo
