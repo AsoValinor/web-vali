@@ -192,3 +192,30 @@ export function diaCorto(iso: string): string {
     timeZone: "UTC",
   });
 }
+
+// ---------------------------------------------------------------------------
+// Reserva <-> valores de formulario
+// ---------------------------------------------------------------------------
+
+/**
+ * Convierte una reserva guardada en los valores que espera el
+ * formulario, para precargarlo al MODIFICAR.
+ *
+ * Es el camino inverso de lo que hace la server action al guardar:
+ * día Date -> "YYYY-MM-DD", minutos -> "HH:MM".
+ */
+export function valoresDeReserva(reserva: {
+  nombre: string;
+  dia: Date;
+  inicio: number;
+  fin: number;
+  sala: string;
+}) {
+  return {
+    nombre: reserva.nombre,
+    dia: dateAFechaISO(reserva.dia),
+    inicio: minutosATexto(reserva.inicio),
+    fin: minutosATexto(reserva.fin),
+    sala: reserva.sala,
+  };
+}

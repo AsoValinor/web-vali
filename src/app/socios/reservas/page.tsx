@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import BotonCancelarReserva from "@/components/BotonCancelarReserva";
 import {
   SALAS,
   diaCorto,
@@ -48,7 +49,7 @@ export default async function ReservasPage({
 
   const session = await auth();
   const user = session?.user as
-    | { name?: string; isSocio?: boolean; esJunta?: boolean }
+    | { name?: string; isSocio?: boolean; esJunta?: boolean; discordId?: string }
     | undefined;
 
   // Sin sesión -> que inicie desde la home.
@@ -222,36 +223,64 @@ export default async function ReservasPage({
           </p>
         ) : (
           <ul className={styles.lista}>
-            {reservas.map((r) => (
-              <li key={r.id} className={styles.tarjeta}>
-                {/* Hora a la izquierda, como en un horario de clase. */}
-                <div className={styles.horario}>
-                  <span className={styles.hora}>{minutosATexto(r.inicio)}</span>
-                  <span className={styles.horaGuion}>—</span>
-                  <span className={styles.hora}>{minutosATexto(r.fin)}</span>
-                </div>
+            {reservas.map((r) => {
+              // Quién puede hacer qué con ESTA reserva:
+              //   - Modificar: solo el que la creó.
+              //   - Cancelar:  el que la creó O la junta.
+              // Es solo pintura: la comprobación de verdad está en las
+              // server actions, que es quien lee la sesión y la BD.
+              const esMia = !!user.discordId && r.responsableId === user.discordId;
+              const puedeCancelar = esMia || !!user.esJunta;
 
-                <div className={styles.cuerpo}>
-                  <div className={styles.tarjetaCabecera}>
-                    <h3 className={styles.tarjetaNombre}>{r.nombre}</h3>
-                    <span
-                      className={styles.pastilla}
-                      style={{
-                        background: `${COLOR_SALA[r.sala] ?? "#5865f2"}33`,
-                        color: COLOR_SALA[r.sala] ?? "#5865f2",
-                        borderColor: `${COLOR_SALA[r.sala] ?? "#5865f2"}66`,
-                      }}
-                    >
-                      {etiquetaSala(r.sala)}
+              return (
+                <li key={r.id} className={styles.tarjeta}>
+                  {/* Hora a la izquierda, como en un horario de clase. */}
+                  <div className={styles.horario}>
+                    <span className={styles.hora}>
+                      {minutosATexto(r.inicio)}
                     </span>
+                    <span className={styles.horaGuion}>—</span>
+                    <span className={styles.hora}>{minutosATexto(r.fin)}</span>
                   </div>
-                  <p className={styles.responsable}>
-                    Reservado por{" "}
-                    <strong>{r.responsableNombre ?? "un socio"}</strong>
-                  </p>
-                </div>
-              </li>
-            ))}
+
+                  <div className={styles.cuerpo}>
+                    <div className={styles.tarjetaCabecera}>
+                      <h3 className={styles.tarjetaNombre}>{r.nombre}</h3>
+                      <span
+                        className={styles.pastilla}
+                        style={{
+                          background: `${COLOR_SALA[r.sala] ?? "#5865f2"}33`,
+                          color: COLOR_SALA[r.sala] ?? "#5865f2",
+                          borderColor: `${COLOR_SALA[r.sala] ?? "#5865f2"}66`,
+                        }}
+                      >
+                        {etiquetaSala(r.sala)}
+                      </span>
+                    </div>
+                    <p className={styles.responsable}>
+                      Reservado por{" "}
+                      <strong>{r.responsableNombre ?? "un socio"}</strong>
+                    </p>
+
+                    {(esMia || puedeCancelar) && (
+                      <div className={styles.acciones}>
+                        {esMia && (
+                          <Link
+                            href={`/socios/reservas/editar/${r.id}`}
+                            className={styles.btnEditar}
+                          >
+                            Modificar
+                          </Link>
+                        )}
+                        {puedeCancelar && (
+                          <BotonCancelarReserva id={r.id} nombre={r.nombre} />
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
       </main>

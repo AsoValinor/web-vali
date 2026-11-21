@@ -353,6 +353,41 @@
   color: #c9c9d6;
 }
 
+/* --- Acciones de la tarjeta ---------------------------------------------
+   Solo se pintan para quien tiene permiso: "Modificar" es del creador y
+   "Cancelar" del creador o de la junta. El que no tiene permiso ni ve
+   los botones — aunque eso es cortesía: quien de verdad dice qué puedes
+   hacer es la server action. */
+
+.acciones {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 0.35rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #ffffff10;
+}
+
+.btnEditar {
+  background: transparent;
+  border: 1px solid #ffffff26;
+  color: #9a9aad;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.35rem 0.85rem;
+  border-radius: 8px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.btnEditar:hover {
+  background: #ffffff0d;
+  border-color: #ffffff40;
+  color: #e6e6ef;
+}
+
 /* --- Móvil ---------------------------------------------------------------- */
 
 @media (max-width: 640px) {

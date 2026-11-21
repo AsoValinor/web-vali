@@ -1,0 +1,25 @@
+/* Botón de cancelar una reserva (tarjeta del listado).
+   Paleta de la sección: rojo suave sobre fondo oscuro. */
+
+.form {
+  display: inline;
+  margin: 0;
+}
+
+.boton {
+  background: transparent;
+  border: 1px solid #e0525259;
+  color: #ff9a9a;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.35rem 0.85rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.boton:hover {
+  background: #e052521f;
+  border-color: #e0525299;
+}

@@ -2,14 +2,16 @@
 
 // Componente de cliente: maneja el estado del formulario (enviando,
 // errores, campos rellenos). La lógica pesada vive en el servidor, en
-// la server action "guardarReserva" — que es quien comprueba si el
-// hueco está libre, leyendo la base de datos.
+// las server actions "guardarReserva" (crear) y "modificarReserva"
+// (editar) — que son quienes comprueban si el hueco está libre y si
+// quien envía tiene permiso, leyendo la base de datos.
 //
 // El socio responsable NO se pide aquí: sale de la sesión en el
-// servidor, así que no se puede reservar a nombre de otro.
+// servidor, así que no se puede reservar a nombre de otro. Al editar,
+// además, la acción comprueba que la reserva sea del que envía.
 import { useActionState } from "react";
 import Link from "next/link";
-import { guardarReserva } from "@/lib/actions-reservas";
+import { guardarReserva, modificarReserva } from "@/lib/actions-reservas";
 import type { EstadoReserva } from "@/lib/actions-reservas";
 import { SALAS } from "@/lib/reservas";
 import styles from "./formulario-reserva.module.css";
@@ -26,22 +28,48 @@ function hoyLocal(): string {
   return `${ahora.getFullYear()}-${mes}-${dia}`;
 }
 
+/** Los datos con los que se precarga el formulario al editar. */
+type ReservaEditable = {
+  id: string;
+  nombre: string;
+  dia: string;
+  inicio: string;
+  fin: string;
+  sala: string;
+};
+
 /**
  * Formulario de una reserva de sala.
+ *
+ * Sin `reserva` crea una nueva; con `reserva` modifica la que se pasa
+ * (y el botón de envío llama a `modificarReserva` en vez de
+ * `guardarReserva`).
  *
  * @param discordNombre el usuario de Discord de quien lo rellena; solo
  *                      se muestra como aviso. El responsable real lo lee
  *                      la acción desde la sesión.
+ * @param reserva       reserva a editar; si falta, es una alta nueva.
  */
 export default function FormularioReserva({
   discordNombre,
+  reserva,
 }: {
   discordNombre?: string;
+  reserva?: ReservaEditable;
 }) {
-  const [state, formAction, pending] = useActionState(
-    guardarReserva,
-    ESTADO_INICIAL
-  );
+  const modoEdicion = !!reserva;
+
+  // `.bind(null, id)` "atasca" el id de la reserva a la acción: el
+  // formulario sigue mandando solo (prevState, FormData), como exige
+  // useActionState.
+  const accion: (
+    prevState: EstadoReserva,
+    formData: FormData
+  ) => Promise<EstadoReserva> = modoEdicion
+    ? modificarReserva.bind(null, reserva.id)
+    : guardarReserva;
+
+  const [state, formAction, pending] = useActionState(accion, ESTADO_INICIAL);
 
   // Si ya está guardada, mostramos solo la confirmación.
   if (state.ok) {
@@ -49,7 +77,9 @@ export default function FormularioReserva({
       <section className={styles.wrapper} aria-live="polite">
         <div className={styles.success}>
           <span className={styles.successIcon}>✅</span>
-          <h2 className={styles.successTitle}>Reserva hecha</h2>
+          <h2 className={styles.successTitle}>
+            {modoEdicion ? "Cambios guardados" : "Reserva hecha"}
+          </h2>
           <p className={styles.successText}>{state.mensaje}</p>
           <div className={styles.successAcciones}>
             <Link href="/socios/reservas" className={styles.successLink}>
@@ -58,8 +88,15 @@ export default function FormularioReserva({
             {/* <a> normal a propósito: al recargar la página entera vuelve
                 a montarse el formulario con estado limpio (con un Link a
                 la misma URL React no lo desmontaría). */}
-            <a href="/socios/reservas/nueva" className={styles.successLink}>
-              Reservar otro hueco
+            <a
+              href={
+                modoEdicion
+                  ? `/socios/reservas/editar/${reserva.id}`
+                  : "/socios/reservas/nueva"
+              }
+              className={styles.successLink}
+            >
+              {modoEdicion ? "Seguir modificando" : "Reservar otro hueco"}
             </a>
           </div>
         </div>
@@ -68,7 +105,11 @@ export default function FormularioReserva({
   }
 
   // Para rellenar de nuevo los campos si hubo un error de validación.
-  const v = state.valores ?? {};
+  // Al editar, si todavía no hay estado de error, se parte de los datos
+  // ACTUALES de la reserva (el formulario sale precargado).
+  // El `as` es porque `state.valores` es un Record<string, string>
+  // genérico y aquí solo nos interesan estos cinco campos.
+  const v = (state.valores ?? reserva ?? {}) as Partial<ReservaEditable>;
   const e = state.errores ?? {};
 
   /** Pinta el mensaje de error de un campo, si tiene. */
@@ -82,20 +123,34 @@ export default function FormularioReserva({
   return (
     <section className={styles.wrapper}>
       <div className={styles.header}>
-        <h2 className={styles.title}>🗓️ Nueva reserva</h2>
+        <h2 className={styles.title}>
+          {modoEdicion ? "✏️ Modificar reserva" : "🗓️ Nueva reserva"}
+        </h2>
         <p className={styles.subtitle}>
-          Elige el día, la hora y el espacio. Quedas como{" "}
-          <strong>responsable</strong> automáticamente
-          {discordNombre && (
+          {modoEdicion ? (
             <>
-              {" "}
-              (como{" "}
-              <strong className={styles.discordName}>{discordNombre}</strong>)
+              Cambia el nombre, el día, las horas o el espacio. Los cambios
+              se guardan <strong>a tu nombre</strong>: solo tú puedes
+              modificar esta reserva.
             </>
-          )}
-          .{" "}
+          ) : (
+            <>
+              Elige el día, la hora y el espacio. Quedas como{" "}
+              <strong>responsable</strong> automáticamente
+              {discordNombre && (
+                <>
+                  {" "}
+                  (como{" "}
+                  <strong className={styles.discordName}>
+                    {discordNombre}
+                  </strong>
+                </>
+              )}
+              .
+            </>
+          )}{" "}
           <Link href="/socios/reservas" className={styles.enlace}>
-            Consulta antes qué está ocupado
+            Consulta qué está ocupado
           </Link>
           .
         </p>
@@ -103,7 +158,7 @@ export default function FormularioReserva({
 
       {/* `action` apunta a la server action; no usamos onSubmit */}
       <form action={formAction} className={styles.form} noValidate>
-        {/* Mensaje general (choque de horario, error de servidor...) */}
+        {/* Mensaje general (choque de horario, sin permiso, error...) */}
         {state.mensaje && !state.ok && (
           <p className={styles.formError} role="alert">
             {state.mensaje}
@@ -231,13 +286,28 @@ export default function FormularioReserva({
           disabled={pending}
           aria-busy={pending}
         >
-          {pending ? "Reservando…" : "Reservar"}
+          {pending
+            ? modoEdicion
+              ? "Guardando…"
+              : "Reservando…"
+            : modoEdicion
+              ? "Guardar cambios"
+              : "Reservar"}
         </button>
 
         <p className={styles.note}>
-          Si el hueco está ocupado por otra reserva (en este espacio o en
-          uno que lo incluya), te lo avisaremos sin guardar nada.
+          {modoEdicion
+            ? "Si al cambiar el horario choca con otra reserva, te lo avisaremos sin guardar nada."
+            : "Si el hueco está ocupado por otra reserva (en este espacio o en uno que lo incluya), te lo avisaremos sin guardar nada."}
         </p>
+
+        {modoEdicion && (
+          <p className={styles.note}>
+            <a href="/socios/reservas" className={styles.enlace}>
+              ← Volver al listado sin cambiar nada
+            </a>
+          </p>
+        )}
       </form>
     </section>
   );
