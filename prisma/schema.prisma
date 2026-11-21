@@ -157,6 +157,65 @@ model ParticipanteActividad {
   @@index([actividadId])
 }
 
+// ---------------------------------------------------------------------------
+// Reservas de salas
+// ---------------------------------------------------------------------------
+
+// El espacio que se reserva. Cada valor es un "hueco" que se puede ocupar.
+//
+// La jerarquía (que es quien decide qué se pisa con qué) vive en
+// src/lib/reservas.ts, porque es lógica de negocio y no solo datos:
+//
+//   LOCAL (todo el local)
+//   ├── SALA_PEQUENA (sala pequeña completa)
+//   └── SALA_GRANDE  (sala grande completa)
+//       ├── MESA_GRANDE  (mesa grande de la sala grande)
+//       └── MESA_PEQUENA (mesa pequeña de la sala grande)
+enum SalaReserva {
+  LOCAL
+  SALA_PEQUENA
+  SALA_GRANDE
+  MESA_GRANDE
+  MESA_PEQUENA
+}
+
+// Una fila = una reserva hecha desde /socios/reservas/nueva.
+model ReservaSala {
+  id String @id @default(cuid())
+
+  // Nombre/fin de la reserva: "Torneo de Magic", "Reunión de junta"...
+  nombre String
+
+  // El DÍA calendario, sin hora. Se guarda a medianoche UTC del propio
+  // día (Date.UTC) para que la fecha no se "desplaze" según la zona
+  // horaria: es un día y punto, igual que en un calendario de pared.
+  dia DateTime
+
+  // Hora de inicio y de fin en MINUTOS desde medianoche (14:00 = 840).
+  // Enteros en vez de DateTime porque así el solape entre dos reservas
+  // es una simple comparación de números y no se arrastra el huso horario.
+  // Se permite que una reserva termine exactamente cuando empieza otra
+  // (fin = inicio): eso NO es solape, son reservas seguidas.
+  inicio Int
+  fin Int
+
+  // Qué espacio ocupa (ver enum SalaReserva).
+  sala SalaReserva
+
+  // Quién la hizo. Se lee de la sesión, nunca del formulario, para que no
+  // se pueda firmar una reserva a nombre de otro socio. Se guarda además
+  // el nombre del momento, como copia legible.
+  responsableId String
+  responsableNombre String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // El listado SIEMPRE consulta por día (y casi siempre por sala):
+  // sin este índice cada consulta barre la tabla entera.
+  @@index([dia, sala])
+}
+
 // Un voto en contra de una solicitud.
 //
 // ANONIMATO: `discordIdVotante` se guarda SOLO para impedir que el mismo

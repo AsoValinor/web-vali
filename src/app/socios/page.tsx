@@ -151,6 +151,17 @@ export default async function SociosPage() {
             </Link>
           </div>
 
+          <div className={styles.card}>
+            <h3 className={styles.cardTitle}>🗓️ Reservar sala</h3>
+            <p className={styles.cardText}>
+              Reserva el local, las salas o las mesas de la sala grande.
+              Mira primero qué está ocupado: las reservas no se pisan.
+            </p>
+            <Link href="/socios/reservas" className={styles.cardLink}>
+              Ver y reservar →
+            </Link>
+          </div>
+
           {/* --- Tarjeta 2: BUSCAR actividades --------------------------
               SOLO para la Junta Directiva. Dos defensas, una delante y
               otra detrás:

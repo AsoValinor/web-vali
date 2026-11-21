@@ -13,6 +13,17 @@
 // Letras del DNI, en el orden fijado por la normativa española.
 const LETRAS_DNI = "TRWAGMYFPDXBNJZSQVHLCKE";
 
+// Opciones y utilidades de las RESERVAS DE SALAS. El modelo de espacios
+// (qué se pisa con qué) vive en reservas.ts: aquí solo lo usamos para
+// rellenar el desplegable y leer horas/días.
+import {
+  SALAS,
+  fechaADateUTC,
+  hoyISO,
+  textoAMinutos,
+  type SalaValor,
+} from "@/lib/reservas";
+
 // Edad mínima para darse de alta. Cámbialo si tu asociación lo requiere.
 const EDAD_MINIMA = 14;
 
@@ -261,6 +272,119 @@ export function validarFechaActividad(valor: string): string | null {
  * Devuelve los valores recortados y los errores campo a campo,
  * con la misma forma que `validarFormularioSocio`.
  */
+// ---------------------------------------------------------------------------
+// Formulario de reserva de sala
+// ---------------------------------------------------------------------------
+//
+// Los espacios (SALAS) y las utilidades de hora/día se importan arriba
+// del todo desde reservas.ts: ahí vive la lógica de negocio de las
+// reservas. Este fichero solo se ocupa de decir qué campos están mal.
+
+/**
+ * Valida la fecha de una reserva.
+ *
+ * Reglas:
+ *   - Ha de ser un día real.
+ *   - No puede estar en el pasado (una reserva es algo que va a ocurrir).
+ *   - Nada de erratas tipo "2996": como máximo un año por delante.
+ */
+export function validarFechaReserva(valor: string): string | null {
+  if (!valor) return "El día de la reserva es obligatorio.";
+
+  const dia = fechaADateUTC(valor);
+  if (!dia) return "La fecha no es válida.";
+
+  const hoy = fechaADateUTC(hoyISO())!;
+  if (dia.getTime() < hoy.getTime()) {
+    return "No se puede reservar un día que ya pasó.";
+  }
+
+  const limite = fechaADateUTC(hoyISO())!;
+  limite.setUTCFullYear(limite.getUTCFullYear() + 1);
+  if (dia.getTime() > limite.getTime()) {
+    return "Esa fecha parece una errata (más de un año a futuro).";
+  }
+
+  return null;
+}
+
+/**
+ * Valida TODOS los campos del formulario de reserva.
+ *
+ * Devuelve los valores recortados y los errores campo a campo, con la
+ * misma forma que `validarFormularioSocio` y `validarFormularioActividad`.
+ *
+ * NOTA: aquí NO se comprueba si el horario choca con otra reserva ESO
+ * vive en la server action (actions-reservas.ts), dentro de una
+ * transacción, porque necesita leer la base de datos y dos personas
+ * pueden enviar a la vez.
+ */
+export function validarFormularioReserva(formData: FormData) {
+  const valores = {
+    nombre: soloContenido(formData.get("nombre")),
+    dia: soloContenido(formData.get("dia")),
+    inicio: soloContenido(formData.get("inicio")),
+    fin: soloContenido(formData.get("fin")),
+    sala: soloContenido(formData.get("sala")),
+  };
+
+  const errores: Record<string, string> = {};
+  const add = (campo: string, error: string | null) => {
+    if (error) errores[campo] = error;
+  };
+
+  add("nombre", validarTextoRequerido(valores.nombre, "El nombre", 3));
+  add("dia", validarFechaReserva(valores.dia));
+
+  // --- Horas ---------------------------------------------------------
+  // `type="time"` del navegador manda "HH:MM"; igual lo envían a mano,
+  // así que el formato lo valida el servidor de todas formas.
+  const inicio = textoAMinutos(valores.inicio);
+  const fin = textoAMinutos(valores.fin);
+
+  if (!valores.inicio) {
+    errores.inicio = "Indica la hora de inicio.";
+  } else if (inicio === null) {
+    errores.inicio = "La hora de inicio no es válida (usa el formato 14:00).";
+  }
+
+  if (!valores.fin) {
+    errores.fin = "Indica la hora de fin.";
+  } else if (fin === null) {
+    errores.fin = "La hora de fin no es válida (usa el formato 16:00).";
+  }
+
+  // Solo comprobamos el orden si las dos horas son buenas: si no, el
+  // mensaje de arriba ya basta y este solo ensuciaría.
+  if (inicio !== null && fin !== null && fin <= inicio) {
+    errores.fin = "La hora de fin debe ser posterior a la de inicio.";
+  }
+
+  // Una reserva de HOY que ya terminó no tiene sentido.
+  if (
+    !errores.dia &&
+    !errores.fin &&
+    fin !== null &&
+    valores.dia === hoyISO()
+  ) {
+    const ahora = new Date();
+    const ahoraMinutos = ahora.getHours() * 60 + ahora.getMinutes();
+    if (fin <= ahoraMinutos) {
+      errores.fin = "Esa hora ya ha pasado hoy.";
+    }
+  }
+
+  // --- Espacio -------------------------------------------------------
+  // El desplegable solo admite los espacios conocidos: sin esto, quien
+  // enviara el formulario a mano metería cualquier texto en el enum.
+  const salasValidas = SALAS.map((s) => s.valor);
+  if (!salasValidas.includes(valores.sala as SalaValor)) {
+    errores.sala = "Elige qué espacio quieres reservar.";
+  }
+
+  return { valores, errores };
+}
+
 export function validarFormularioActividad(formData: FormData) {
   const valores = {
     nombre: soloContenido(formData.get("nombre")),
