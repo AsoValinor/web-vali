@@ -110,7 +110,7 @@ export default async function SociosPage() {
         </div>
 
         <div className={styles.grid}>
-          <div className={styles.card}>
+          {/*<div className={styles.card}>
             <h3 className={styles.cardTitle}>
               🗳️ Admisiones
               {votacionesDisponibles > 0 && (
@@ -134,7 +134,7 @@ export default async function SociosPage() {
             <Link href="/socios/admisiones" className={styles.cardLink}>
               Entrar al panel →
             </Link>
-          </div>
+          </div>*/}
           {/* --- Tarjeta 1: REGISTRAR actividad --------------------------
               Cualquier socio puede registrar: por eso no lleva condición. */}
           <div className={styles.card}>
@@ -150,6 +150,7 @@ export default async function SociosPage() {
               Registrar actividad →
             </Link>
           </div>
+
 
           <div className={styles.card}>
             <h3 className={styles.cardTitle}>🗓️ Reservar sala</h3>
@@ -188,18 +189,6 @@ export default async function SociosPage() {
               </Link>
             </div>
           )}
-          <div className={styles.card}>
-            <h3 className={styles.cardTitle}>📰 Novedades</h3>
-            <p className={styles.cardText}>
-              Las últimas noticias y anuncios de la asociación.
-            </p>
-          </div>
-          <div className={styles.card}>
-            <h3 className={styles.cardTitle}>📁 Documentos</h3>
-            <p className={styles.cardText}>
-              Estatutos, actas y material solo para socios.
-            </p>
-          </div>
         </div>
       </main>
 
