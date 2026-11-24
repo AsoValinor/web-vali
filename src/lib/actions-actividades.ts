@@ -15,7 +15,12 @@ import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { getSocios } from "@/lib/discord";
-import { validarFormularioActividad } from "@/lib/validaciones";
+import {
+  parsearDnisInvitados,
+  soloContenido,
+  validarFormularioActividad,
+  validarListaDnis,
+} from "@/lib/validaciones";
 
 /** Lo que la acción devuelve al formulario (lo consume useActionState). */
 export type EstadoActividad = {
@@ -26,6 +31,8 @@ export type EstadoActividad = {
   errores?: Record<string, string>;
   /** Lo que el usuario había escrito, para no perderlo si hay error. */
   valores?: Record<string, string>;
+  /** Enlace a mostrar bajo el mensaje (p. ej. "ir a dar de alta al invitado"). */
+  enlace?: { href: string; texto: string };
 };
 
 const ESTADO_INICIAL: EstadoActividad = { ok: false };
@@ -78,6 +85,16 @@ export async function guardarActividad(
       "Marca al menos un socio participante. (Si quieres dejarlo vacío de momento, quita esta comprobación en actions-actividades.ts.)";
   }
 
+  // ---- 3b. Invitados: SOLO se escribe el DNI/NIE --------------------
+  // No hay lista seleccionable: así no se leen los DNI de los ya
+  // apuntados a otras actividades. Uno por línea (también comas o
+  // punto y coma, por si pegan varios de golpe).
+  const dnisInvitados = parsearDnisInvitados(soloContenido(formData.get("invitados")));
+
+  // Formato de cada DNI/NIE, antes de mirar la base de datos.
+  const errorDnis = validarListaDnis(dnisInvitados);
+  if (errorDnis) errores.invitados = errorDnis;
+
   if (Object.keys(errores).length > 0) {
     return { ok: false, errores, valores };
   }
@@ -110,6 +127,51 @@ export async function guardarActividad(
       mensaje:
         "Alguno de los participantes seleccionados ya no es socio de Discord. Refresca la página y elige de nuevo.",
     };
+  }
+
+  // ---- 4b. ¿Están dados de alta los invitados? ----------------------
+  // Seguridad análoga a la de arriba: quien mande el formulario a mano
+  // no puede inventar invitados. Solo se aceptan DNI/NIE que existan
+  // en la tabla Invitado.
+  let invitadosRegistrados: {
+    id: string;
+    dniNie: string;
+    nombreCompleto: string;
+  }[] = [];
+
+  if (dnisInvitados.length > 0) {
+    invitadosRegistrados = await prisma.invitado.findMany({
+      where: { dniNie: { in: dnisInvitados } },
+      select: { id: true, dniNie: true, nombreCompleto: true },
+    });
+
+    const dadosDeAlta = new Set(invitadosRegistrados.map((i) => i.dniNie));
+    const noRegistrados = dnisInvitados.filter((d) => !dadosDeAlta.has(d));
+
+    if (noRegistrados.length > 0) {
+      return {
+        ok: false,
+        valores,
+        errores: {
+          ...errores,
+          invitados: `No hay ningún invitado dado de alta con: ${noRegistrados.join(
+            ", "
+          )}.`,
+        },
+        mensaje:
+          "Un invitado hay que darlo de alta ANTES de apuntarlo a una actividad. " +
+          "Regístralo y vuelve a rellenar el formulario.",
+        enlace: {
+          href: "/socios/invitados",
+          texto: "Ir a dar de alta al invitado →",
+        },
+      };
+    }
+
+    // El orden lo manda la lista escrita, no el de la BD.
+    invitadosRegistrados.sort(
+      (a, b) => dnisInvitados.indexOf(a.dniNie) - dnisInvitados.indexOf(b.dniNie)
+    );
   }
 
   // ---- 5. ¿Es un doble envío? --------------------------------------
@@ -158,6 +220,20 @@ export async function guardarActividad(
             nombre: mapaSocios.get(id)?.username ?? id,
           })),
         },
+
+        // Los NO socios apuntados escribiendo su DNI/NIE. Con su propia
+        // fotografía de nombre y DNI, igual que los socios.
+        ...(invitadosRegistrados.length > 0
+          ? {
+              invitados: {
+                create: invitadosRegistrados.map((i) => ({
+                  invitadoId: i.id,
+                  nombre: i.nombreCompleto,
+                  dniNie: i.dniNie,
+                })),
+              },
+            }
+          : {}),
       },
     });
   } catch (err) {

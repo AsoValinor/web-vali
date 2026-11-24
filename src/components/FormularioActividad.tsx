@@ -8,6 +8,7 @@
 // del bot de Discord, que nunca puede salir del servidor. Por eso la página
 // (de servidor) la obtiene y se la pasa a este componente como prop.
 import { useActionState } from "react";
+import Link from "next/link";
 import { guardarActividad } from "@/lib/actions-actividades";
 import type { EstadoActividad } from "@/lib/actions-actividades";
 import { TIPOS_ACTIVIDAD } from "@/lib/validaciones";
@@ -94,6 +95,15 @@ export default function FormularioActividad({
         {state.mensaje && !state.ok && (
           <p className={styles.formError} role="alert">
             {state.mensaje}
+            {/* Enlace de apoyo: p. ej. "ir a dar de alta al invitado". */}
+            {state.enlace && (
+              <>
+                {" "}
+                <Link className={styles.formErrorLink} href={state.enlace.href}>
+                  {state.enlace.texto}
+                </Link>
+              </>
+            )}
           </p>
         )}
 
@@ -213,6 +223,43 @@ export default function FormularioActividad({
             Solo aparecen los miembros con el rol <strong>Socio</strong> del
             servidor de Discord. La lista se actualiza cada 5 minutos.
           </p>
+        </fieldset>
+
+        {/* --- Invitados (no socios) --- */}
+        {/*
+          AQUÍ NO HAY LISTA a propósito: se escribe el DNI/NIE a mano,
+          uno por línea. Si existiera un desplegable con todos los
+          invitados, cualquiera que mirara la pantalla leería los DNI de
+          personas ya apuntadas.
+
+          El servidor los contrasta con la tabla Invitado: si alguno no
+          está dado de alta, rechaza el envío y enlaza a la sección.
+        */}
+        <fieldset className={styles.fieldset}>
+          <legend className={styles.legend}>Invitados (no socios)</legend>
+
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="invitados">
+              DNI/NIE de los invitados
+            </label>
+            <textarea
+              className={styles.textarea}
+              id="invitados"
+              name="invitados"
+              rows={3}
+              placeholder={"12345678A\nX1234567A"}
+              autoCapitalize="characters"
+              spellCheck={false}
+              defaultValue={v.invitados ?? ""}
+              aria-invalid={!!e.invitados}
+            />
+            <Error campo="invitados" />
+            <p className={styles.hint}>
+              Uno por línea (también sirven comas). Cada invitado tiene que
+              estar dado de alta antes: si alguno no lo está, te llevaremos
+              a la sección de invitados. La letra puede ir en minúscula.
+            </p>
+          </div>
         </fieldset>
 
         <button

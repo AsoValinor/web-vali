@@ -230,7 +230,7 @@ export { soloContenido };
 // Para añadir un tipo nuevo: añádelo aquí Y en `enum TipoActividad` de
 // prisma/schema.prisma, y luego `npx prisma migrate dev`.
 export const TIPOS_ACTIVIDAD = [
-  { valor: "JUEGOS_MES", etiqueta: "Juegos de Mesa" },
+  { valor: "JUEGOS_MESA", etiqueta: "Juegos de Mesa" },
   { valor: "WARGAME", etiqueta: "WarGame" },
   { valor: "ROL", etiqueta: "Juegos de Rol" },
   { valor: "TALLER", etiqueta: "Taller" },
@@ -390,6 +390,10 @@ export function validarFormularioActividad(formData: FormData) {
     nombre: soloContenido(formData.get("nombre")),
     tipo: soloContenido(formData.get("tipo")),
     fecha: soloContenido(formData.get("fecha")),
+    // El cuadro de invitados se recoge aquí (para no perder lo escrito
+    // si hay un error), pero su FORMATO lo comprueba la server action,
+    // que es quien puede mirar en la base de datos.
+    invitados: soloContenido(formData.get("invitados")),
   };
 
   const errores: Record<string, string> = {};
@@ -409,4 +413,127 @@ export function validarFormularioActividad(formData: FormData) {
   }
 
   return { valores, errores };
+}
+
+// ---------------------------------------------------------------------------
+// Formulario de alta de INVITADOS (personas no socias)
+// ---------------------------------------------------------------------------
+//
+// Un invitado se identifica por su DNI/NIE, no por un ID de Discord.
+// Se da de alta en /socios/invitados y luego se apunta a una actividad
+// escribiendo SOLO el DNI (nunca se elige de una lista: así no se
+// filtran los DNI de los ya apuntados).
+
+// Opciones del desplegable "Género". Mismo truco que TIPOS_SOCIO:
+// `valor` coincide con el enum de Prisma, así que lo que llegue a la
+// base de datos ya viene sin tener que convertir.
+export const GENEROS_INVITADO = [
+  { valor: "HOMBRE", etiqueta: "Hombre" },
+  { valor: "MUJER", etiqueta: "Mujer" },
+  { valor: "OTRO", etiqueta: "Otro" },
+] as const;
+
+export type GeneroInvitadoValor = (typeof GENEROS_INVITADO)[number]["valor"];
+
+/**
+ * Normaliza un DNI/NIE escrito a mano: sin espacios y en MAYÚSCULAS.
+ * La letra se puede escribir en minúscula ("12345678a"); en la base de
+ * datos SIEMPRE acaba en mayúscula, así las búsquedas coinciden.
+ */
+export function normalizarDniNie(valor: string): string {
+  return valor.toUpperCase().replace(/\s/g, "");
+}
+
+/** Código postal español: exactamente 5 dígitos (01001, 28013...). */
+export function validarCodigoPostal(valor: string): string | null {
+  if (!valor) return "El código postal es obligatorio.";
+  if (!/^\d{5}$/.test(valor)) {
+    return "El código postal debe tener 5 dígitos (ejemplo: 28013).";
+  }
+  return null;
+}
+
+/**
+ * Fecha de nacimiento de un INVITADO: solo que sea real y no futura.
+ * A diferencia de `validarFechaNacimiento` (altas de socios), aquí NO
+ * se exige edad mínima: una actividad puede traer a un menor.
+ */
+export function validarFechaNacimientoInvitado(valor: string): string | null {
+  if (!valor) return "La fecha de nacimiento es obligatoria.";
+
+  const fecha = new Date(valor);
+  if (Number.isNaN(fecha.getTime())) {
+    return "La fecha de nacimiento no es válida.";
+  }
+  if (fecha > new Date()) {
+    return "La fecha de nacimiento no puede ser en el futuro.";
+  }
+  return null;
+}
+
+/** Valida TODOS los campos del formulario de alta de un invitado. */
+export function validarFormularioInvitado(formData: FormData) {
+  const valores = {
+    dniNie: soloContenido(formData.get("dniNie")),
+    nombreCompleto: soloContenido(formData.get("nombreCompleto")),
+    fechaNacimiento: soloContenido(formData.get("fechaNacimiento")),
+    genero: soloContenido(formData.get("genero")),
+    codigoPostal: soloContenido(formData.get("codigoPostal")),
+  };
+
+  const errores: Record<string, string> = {};
+  const add = (campo: string, error: string | null) => {
+    if (error) errores[campo] = error;
+  };
+
+  add("dniNie", validarDniNie(valores.dniNie));
+  add(
+    "nombreCompleto",
+    validarTextoRequerido(valores.nombreCompleto, "El nombre completo", 3)
+  );
+  add("fechaNacimiento", validarFechaNacimientoInvitado(valores.fechaNacimiento));
+  add("codigoPostal", validarCodigoPostal(valores.codigoPostal));
+
+  // El desplegable solo admite las opciones conocidas: sin esto, quien
+  // enviara el formulario a mano metería cualquier texto en el enum.
+  const generosValidos = GENEROS_INVITADO.map((g) => g.valor);
+  if (!generosValidos.includes(valores.genero as GeneroInvitadoValor)) {
+    errores.genero = "Elige el género del invitado.";
+  }
+
+  return { valores, errores };
+}
+
+/**
+ * Lee el cuadro de texto de invitados de una actividad.
+ *
+ * Cada invitado se escribe SOLO con su DNI/NIE, uno por línea (también
+ * se aceptan comas o punto y coma, por si pegan varios de golpe).
+ * Devuelve los normalizados (mayúsculas), sin repetidos y en el orden
+ * en que se escribieron.
+ */
+export function parsearDnisInvitados(texto: string): string[] {
+  const dnis: string[] = [];
+
+  for (const trozo of texto.split(/[\n\r,;]+/)) {
+    const dni = normalizarDniNie(trozo);
+    if (!dni) continue;
+    // Set de paso: si repiten el mismo DNI dos veces, solo se apunta uno.
+    if (!dnis.includes(dni)) dnis.push(dni);
+  }
+
+  return dnis;
+}
+
+/**
+ * Comprueba el FORMATO de una lista de DNI/NIE ya escritos a mano.
+ * Devuelve `null` si todos están bien, o el mensaje del primero que
+ * falle. No toca la base de datos: eso lo hace la server action.
+ */
+export function validarListaDnis(dnis: string[]): string | null {
+  for (const dni of dnis) {
+    const error = validarDniNie(dni);
+    if (error) return `El DNI/NIE "${dni}" no es válido. ${error}`;
+  }
+  return null;
 }

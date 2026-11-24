@@ -151,6 +151,22 @@ export default async function SociosPage() {
             </Link>
           </div>
 
+          {/* --- Tarjeta: INVITADOS -------------------------------
+              Cualquier socio puede dar de alta a personas no socias
+              (su DNI/NIE es el identificador). El censo completo es
+              cosa de la junta: aquí solo se ofrece el alta. */}
+          <div className={styles.card}>
+            <h3 className={styles.cardTitle}>🎟️ Invitados</h3>
+            <p className={styles.cardText}>
+              Da de alta a personas no socias (DNI/NIE, nombre, fecha de
+              nacimiento, género y código postal) para apuntarlas después
+              a las actividades.
+            </p>
+            <Link href="/socios/invitados" className={styles.cardLink}>
+              Registrar invitado →
+            </Link>
+          </div>
+
 
           <div className={styles.card}>
             <h3 className={styles.cardTitle}>🗓️ Reservar sala</h3>

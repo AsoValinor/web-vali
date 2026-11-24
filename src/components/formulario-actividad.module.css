@@ -81,7 +81,8 @@
 }
 
 .input,
-.select {
+.select,
+.textarea {
   background: #0d0d14;
   border: 1px solid #ffffff26;
   border-radius: 8px;
@@ -93,15 +94,27 @@
 }
 
 .input:focus,
-.select:focus {
+.select:focus,
+.textarea:focus {
   outline: none;
   border-color: #5865f2;
 }
 
 /* Marca en rojo los campos con error. */
 .input[aria-invalid="true"],
-.select[aria-invalid="true"] {
+.select[aria-invalid="true"],
+.textarea[aria-invalid="true"] {
   border-color: #e05252;
+}
+
+/* Cuadro de texto de los DNI/NIE de invitados: varias líneas y el
+   monoespaciado ayuda a leer los números en columna. */
+.textarea {
+  resize: vertical;
+  min-height: 4.5rem;
+  line-height: 1.6;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-transform: uppercase;
 }
 
 .select {
@@ -123,6 +136,17 @@
   font-size: 0.9rem;
   margin: 0 0 1.5rem;
   line-height: 1.5;
+}
+
+/* Enlace dentro del aviso general (p. ej. "ir a dar de alta al invitado"). */
+.formErrorLink {
+  color: #5865f2;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.formErrorLink:hover {
+  color: #7c86f5;
 }
 
 /* Texto pequeño bajo un campo: explica sin estorbar. */

@@ -24,13 +24,16 @@ const ETIQUETAS_TIPO: Record<string, string> = Object.fromEntries(
 );
 
 // Colores por tipo, para que el listado se lea de un vistazo.
+// Tiene las MISMAS claves que TIPOS_ACTIVIDAD (los 7 tipos del
+// desplegable); si añades uno nuevo, píntale aquí su color.
 const COLOR_TIPO: Record<string, string> = {
-  EXCURSION: "#2e9e5a",
-  CHARLA: "#5865f2",
+  JUEGOS_MESA: "#2e9e5a",
+  WARGAME: "#e05252",
+  ROL: "#b06ff2",
   TALLER: "#f0b232",
   LIMPIEZA: "#4bb3d6",
-  REUNION: "#b06ff2",
-  EVENTO_SOCIAL: "#e05252",
+  REUNION: "#5865f2",
+  OTROS: "#9a9aad",
 };
 
 export default async function ActividadesPage({
@@ -68,7 +71,7 @@ export default async function ActividadesPage({
   // El tipo solo se acepta si es uno de los conocidos: sin esta guarda,
   // alguien podría mandar cualquier texto por la URL y ensuciar el filtro.
   // El `as` es necesario porque `tiposValidos` es un array de literales
-  // ("EXCURSION" | "CHARLA" | ...) y `tipo` es un string cualquiera que
+  // ("JUEGOS_MESA" | "WARGAME" | ...) y `tipo` es un string cualquiera que
   // llega de la URL. TypeScript no deja compararlos sin convertir.
   const tiposValidos = TIPOS_ACTIVIDAD.map((t) => t.valor);
   const tipoFiltrado =
@@ -104,9 +107,10 @@ export default async function ActividadesPage({
   // `include: participantes` trae la lista completa en la misma llamada.
   // Sin eso, cada actividad saldría sin socios y habría que hacer otra
   // consulta por cada una (eso se llama "problema de las N+1 consultas").
+  // Igual con `invitados`: los no socios apuntados por DNI/NIE.
   const actividades = await prisma.actividad.findMany({
     where,
-    include: { participantes: true },
+    include: { participantes: true, invitados: true },
     // La más reciente arriba.
     orderBy: { fecha: "desc" },
   });
@@ -152,7 +156,7 @@ export default async function ActividadesPage({
         {/*
           method="GET" es lo que hace que esto funcione sin JavaScript:
           el navegador recarga la página con los parámetros en la URL
-          (?tipo=EXCURSION&desde=2026-01-01) y Next.js los entrega en
+          (?tipo=ROL&desde=2026-01-01) y Next.js los entrega en
           searchParams. Un <select> sin `name` no se envía, por eso
           TODOS los campos lo llevan.
         */}
@@ -266,12 +270,16 @@ export default async function ActividadesPage({
                   </span>
                 </div>
 
-                {/* Participantes */}
+                {/* Participantes (socios) e invitados (no socios) */}
                 <div className={styles.participantes}>
                   <span className={styles.participantesLabel}>
-                    Participantes ({a.participantes.length})
+                    Participantes ({a.participantes.length + a.invitados.length})
+                    {a.invitados.length > 0 &&
+                      ` · ${a.invitados.length} ${
+                        a.invitados.length === 1 ? "invitado" : "invitados"
+                      }`}
                   </span>
-                  {a.participantes.length === 0 ? (
+                  {a.participantes.length === 0 && a.invitados.length === 0 ? (
                     <span className={styles.sinParticipantes}>
                       Sin participantes apuntados
                     </span>
@@ -280,6 +288,15 @@ export default async function ActividadesPage({
                       {a.participantes.map((p) => (
                         <li key={p.id} className={styles.participante}>
                           {p.nombre}
+                        </li>
+                      ))}
+                      {/* Los invitados van en otra píldora de color y con
+                          el DNI: así se distinguen de un vistazo y quien
+                          consulta (la junta) puede identificarlos. */}
+                      {a.invitados.map((i) => (
+                        <li key={i.id} className={styles.invitado}>
+                          {i.nombre}
+                          <span className={styles.invitadoDni}>{i.dniNie}</span>
                         </li>
                       ))}
                     </ul>

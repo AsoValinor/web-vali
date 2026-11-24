@@ -84,13 +84,18 @@ model SolicitudSocio {
 // Las opciones del desplegable "Tipo de actividad".
 // El valor en MAYÚSCULAS coincide con lo que espera el formulario y con lo
 // que se guarda en la BD, así que no hay que convertir nada por el camino.
+//
+// OJO: tiene que coincidir SIEMPRE con TIPOS_ACTIVIDAD en
+// src/lib/validaciones.ts (ahí es donde se llena el desplegable). Si
+// cambias uno, cambia el otro y ejecuta `npx prisma migrate dev`.
 enum TipoActividad {
-  EXCURSION
-  CHARLA
+  JUEGOS_MESA
+  WARGAME
+  ROL
   TALLER
   LIMPIEZA
   REUNION
-  EVENTO_SOCIAL
+  OTROS
 }
 
 // Una fila = una actividad registrada desde /socios/actividades/nueva.
@@ -118,6 +123,11 @@ model Actividad {
   // tabla aparte (y no como lista de IDs) porque cada participante tiene
   // su propio nombre fotografiado.
   participantes ParticipanteActividad[]
+
+  // Los NO socios que asistieron (invitados). Van en una tabla aparte
+  // de la de socios porque su identificador es el DNI/NIE, no un ID de
+  // Discord, y porque solo se apuntan escribiendo el DNI a mano.
+  invitados ParticipanteInvitado[]
 
   // Cuándo se registró REALMENTE, aunque la actividad sea de otra fecha.
   // Sirve para auditar: "quién y cuándo metió este registro".
@@ -154,6 +164,83 @@ model ParticipanteActividad {
   @@unique([actividadId, discordId])
 
   // Acelera el "cuántos participantes tiene esta actividad".
+  @@index([actividadId])
+}
+
+// ---------------------------------------------------------------------------
+// Invitados (personas NO socias)
+// ---------------------------------------------------------------------------
+//
+// Un socio puede apuntar a una actividad a gente que no es socio. Para
+// eso primero se da de alta al invitado en /socios/invitados y luego, en
+// el formulario de la actividad, se escribe SU DNI/NIE a mano (nunca se
+// elige de una lista: así no se filtran los DNI de los ya apuntados).
+
+// Las opciones del desplegable "Género" del invitado.
+enum GeneroInvitado {
+  HOMBRE
+  MUJER
+  OTRO
+}
+
+// Una fila = una persona no socio dada de alta desde /socios/invitados.
+model Invitado {
+  id String @id @default(cuid())
+
+  // --- Identificación -------------------------------------------
+  // DNI/NIE SIEMPRE en MAYÚSCULAS: la letra se puede escribir en el
+  // formulario en minúscula, pero aquí arriba se normaliza (igual que
+  // en SolicitudSocio.dniNie). Es el identificador del invitado.
+  dniNie String
+
+  nombreCompleto String
+  fechaNacimiento DateTime
+  genero GeneroInvitado
+  // Texto (no número) para no perder ceros a la izquierda: "01001".
+  codigoPostal String
+
+  // --- Quién lo dio de alta --------------------------------------
+  // De la sesión, nunca del formulario: sirve para auditar. El nombre
+  // es una copia legible por si el socio cambia de apodo.
+  registradoPorId String
+  registradoPorNombre String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Sus apuntes a actividades.
+  participaciones ParticipanteInvitado[]
+
+  // Un SOLO registro por DNI/NIE: aunque dos socios den de alta a la
+  // misma persona a la vez, la BD rechaza el segundo.
+  @@unique([dniNie])
+}
+
+// Un invitado apuntado a una actividad.
+model ParticipanteInvitado {
+  id String @id @default(cuid())
+
+  actividadId String
+  actividad Actividad @relation(fields: [actividadId], references: [id], onDelete: Cascade)
+
+  invitadoId String
+  // Sin `onDelete: Cascade` (por defecto, Restrict): NO se pueden borrar
+  // invitados que ya aparecen en el histórico de actividades. Borrar la
+  // fila borraría a la persona de actividades pasadas y dejaría el
+  // registro a medias.
+  invitado Invitado @relation(fields: [invitadoId], references: [id])
+
+  // Fotografía del nombre y del DNI en el momento de apuntarlo: el
+  // histórico sigue siendo legible aunque luego se corrija un dato.
+  nombre String
+  dniNie String
+
+  createdAt DateTime @default(now())
+
+  // Un invitado solo sale UNA vez en cada actividad.
+  @@unique([actividadId, invitadoId])
+
+  // Acelera el "quién asistió a esta actividad".
   @@index([actividadId])
 }
 

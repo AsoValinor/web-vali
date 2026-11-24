@@ -286,6 +286,31 @@
   border-radius: 999px;
 }
 
+/* Píldora de los INVITADOS (no socios): mismo tamaño pero en ámbar,
+   para que se distinga de un vistazo quién no es socio. */
+.invitado {
+  background: #f0b23226;
+  border: 1px solid #f0b2324d;
+  color: #f4cd8a;
+  font-size: 0.83rem;
+  font-weight: 600;
+  padding: 0.22rem 0.7rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+/* Su DNI/NIE, en tono apagado: identifica sin gritar. */
+.invitadoDni {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: #b08a45;
+  text-transform: uppercase;
+}
+
 /* --- Móvil ---------------------------------------------------------------- */
 
 @media (max-width: 640px) {
