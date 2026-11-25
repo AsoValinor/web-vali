@@ -10,6 +10,16 @@ import styles from "./page.module.css";
      la sesión sin exponer nada al navegador.
    - Tras iniciar sesión, Auth.js redirige a /socios o /no-socio
      según el rol (eso se decide en lib/auth.ts).
+
+   Qué hace, en una frase: es la PORTADA PÚBLICA. Mira quién eres y
+   pinta uno de tres estados:
+     1. No hay sesión        -> "Entrar con Discord".
+     2. Sesión sin rol Socio -> "Todavía no eres socio" (enlace a /no-socio).
+     3. Sesión con rol Socio -> "¡Eres Socio!" (enlace a /socios).
+
+   La decisión de acceso NO está aquí: esta página solo informa. Las
+   que de verdad protegen datos son /socios (y las demás), que
+   comprueban el rol y usan redirect().
    ============================================================ */
 
 export default async function Home() {
@@ -18,9 +28,14 @@ export default async function Home() {
     | { name?: string; image?: string; isSocio?: boolean }
     | undefined;
 
+  // `Boolean(...)`: en el primer render `isSocio` puede ser undefined
+  // (si el rol aún no se ha leído de Discord) y no queremos pintar
+  // "no eres socio" por un fallo momentáneo de la API.
   const isSocio = Boolean(user?.isSocio);
 
   // Server Actions definidas en lib/actions.ts ("use server").
+  // Van en un <form action={...}>: así funcionan también sin
+  // JavaScript en el navegador (y sin exponer ningún secreto).
   const entrarConDiscord = signInWithDiscord;
   const salir = signOutAction;
 

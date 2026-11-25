@@ -4,6 +4,8 @@
    reutilizan tal cual; aquí solo se añaden las propias de esta
    sección: el enlace al listado y los botones de la confirmación. */
 
+/* Contenedor: mismo ancho y centrado que el resto de formularios, para
+   que la geometría no cambie al pasar de una sección a otra. */
 .wrapper {
   max-width: 760px;
   width: 100%;
@@ -11,6 +13,8 @@
   text-align: left;
 }
 
+/* Cabecera: título + subtítulo con el nombre de Discord de quien
+   reserva. */
 .header {
   margin-bottom: 1.5rem;
 }
@@ -28,10 +32,14 @@
   font-size: 0.95rem;
 }
 
+/* El nombre de Discord en blurple: identifica al socio que reserva. */
 .discordName {
   color: #5865f2;
 }
 
+/* Enlace de vuelta al listado de reservas (aparece en el subtítulo y
+   también bajo el botón): tono clarito para que se lea como salida
+   secundaria, no como acción principal. */
 .enlace {
   color: #8b93f7;
 }
@@ -41,6 +49,8 @@
 
 /* --- Formulario ------------------------------------------------------- */
 
+/* Tarjeta translúcida: el formulario se lee como un panel aparte sobre
+   el fondo oscuro, sin un bloque sólido pegado a la página. */
 .form {
   background: #ffffff08;
   border: 1px solid #ffffff12;
@@ -48,12 +58,16 @@
   padding: 2rem;
 }
 
+/* Cada fieldset separa bloques temáticos ("datos", "cuándo y dónde"):
+   sin borde propio, la jerarquía la marca solo la leyenda. */
 .fieldset {
   border: none;
   padding: 0;
   margin: 0 0 1.75rem;
 }
 
+/* Título de bloque en dorado y versalitas: el dorado agrupa, el
+   blurple (foco/botón) señala dónde se actúa. */
 .legend {
   font-size: 0.8rem;
   font-weight: 700;
@@ -64,6 +78,9 @@
   margin-bottom: 1rem;
 }
 
+/* Dos columnas para los campos cortos (día + espacio, inicio + fin):
+   acorta el formulario y deja los horarios uno al lado del otro, que
+   es como se leen. */
 .row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -71,6 +88,8 @@
   margin-bottom: 1rem;
 }
 
+/* Campo: etiqueta pegada a su control para que la relación sea
+   evidente aunque se lea de un vistazo. */
 .field {
   display: flex;
   flex-direction: column;
@@ -81,12 +100,16 @@
   margin-bottom: 0;
 }
 
+/* Etiqueta en gris claro: pesa menos que el valor escrito, pero sigue
+   siendo legible sobre el fondo oscuro. */
 .label {
   font-size: 0.88rem;
   font-weight: 600;
   color: #c9c9d6;
 }
 
+/* Base compartida de los controles: fondo casi negro (el de la página)
+   para que el campo parezca un hueco, no una pastilla. */
 .input,
 .select {
   background: #0d0d14;
@@ -99,6 +122,9 @@
   transition: border-color 0.15s ease;
 }
 
+/* Foco en blurple: sustituye el anillo por defecto del navegador por
+   una señal de color coherente con la paleta (accesibilidad sin romper
+   la estética). */
 .input:focus,
 .select:focus {
   outline: none;
@@ -111,16 +137,23 @@
   border-color: #e05252;
 }
 
+/* El desplegable de espacios (local, salas, mesas) es clicable como
+   un botón. */
 .select {
   cursor: pointer;
 }
 
+/* Error de un campo: justo debajo del campo y en el mismo rojo del
+   borde invalidado, para relacionarlos sin señalar. */
 .error {
   color: #ff8080;
   font-size: 0.82rem;
   margin: 0;
 }
 
+/* Error global (lo devuelve la server action, p. ej. un solape de
+   horario): caja arriba del formulario y `role="alert"` en el JSX para
+   que lo anuncie el lector de pantalla. */
 .formError {
   background: #e052521f;
   border: 1px solid #e0525259;
@@ -142,6 +175,8 @@
 
 /* --- Botón ------------------------------------------------------------ */
 
+/* Única acción del formulario: a todo el ancho para que no haya duda
+   de dónde pulsar tras repasar día, horas y espacio. */
 .submit {
   width: 100%;
   background: #5865f2;
@@ -155,15 +190,21 @@
   transition: background 0.15s ease;
 }
 
+/* Hover: se oscurece un punto. `:not(:disabled)` para que el efecto
+   desaparezca mientras la petición está en vuelo. */
 .submit:hover:not(:disabled) {
   background: #4752c4;
 }
 
+/* Deshabilitado mientras `useActionState` manda la acción: evita el
+   doble clic y la reserva creada dos veces. */
 .submit:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
+/* Nota discreta bajo el botón: expectation management ("la revisará la
+   junta"), sin robar protagonismo a la acción. */
 .note {
   font-size: 0.8rem;
   color: #6b6b80;
@@ -173,6 +214,8 @@
 
 /* --- Confirmación ------------------------------------------------------ */
 
+/* Éxito: el formulario se sustituye por este panel verde centrado;
+   mismo ancho que la tarjeta para que no salte el layout. */
 .success {
   background: #2e9e5a1f;
   border: 1px solid #2e9e5a59;
@@ -200,6 +243,9 @@
   margin: 0;
 }
 
+/* Tras la confirmación: salidas secundarias (volver al listado,
+   editar la reserva recién creada) en fila y con envoltura, para que
+   quepan en pantallas estrechas sin apretarse. */
 .successAcciones {
   display: flex;
   justify-content: center;
@@ -208,6 +254,8 @@
   margin-top: 1.5rem;
 }
 
+/* Cada salida como "botón fantasma": visible y clicable, pero con
+   menos peso que el mensaje de éxito. */
 .successLink {
   background: #ffffff12;
   border: 1px solid #ffffff26;

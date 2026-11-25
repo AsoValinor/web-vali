@@ -28,8 +28,10 @@ function formatearFecha(fecha: Date): string {
     year: "numeric",
   });
 }
-
-/** Cuenta los días que quedan hasta el cierre de la votación. */
+/**
+ * Cuenta los días que quedan hasta el cierre de la votación.
+ * `Math.max(0, ...)`: si la fecha ya pasó devuelve 0, nunca negativo.
+ */
 function diasRestantes(fechaLimite: Date): number {
   const ms = new Date(fechaLimite).getTime() - Date.now();
   return Math.max(0, Math.ceil(ms / (1000 * 60 * 60 * 24)));
@@ -160,6 +162,12 @@ export default function TarjetaAdmision({
           </span>
         )}
 
+        {/* Acciones de la JUNTA. OJO: estas dos NO usan useActionState:
+            son `<form action={() => ...}>` a pelo, así que su resultado
+            no se pinta aquí (no llega a `state`): el efecto visible es
+            que la página se refresca con revalidatePath y la tarjeta
+            cambia de estado. Solo el voto en contra, que sí necesita
+            mostrar un error de campo, va con useActionState. */}
         {esJunta && yaRechazada && dias > 0 && (
           <form action={() => reactivarVotacion(solicitud.id)}>
             <button type="submit" className={styles.btnJunta}>

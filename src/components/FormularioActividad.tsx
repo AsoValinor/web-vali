@@ -22,6 +22,23 @@ const ESTADO_INICIAL: EstadoActividad = { ok: false };
 /**
  * Formulario de registro de una actividad.
  *
+ * Patrón de TODOS los formularios del proyecto (el mismo que en
+ * FormularioSocio, FormularioInvitado y FormularioReserva):
+ *
+ *   1. `useActionState(guardarActividad, ESTADO_INICIAL)` enlaza el
+ *      <form> con la server action y guarda SU devolución en `state`.
+ *   2. La validación de verdad está en el servidor
+ *      (lib/validaciones.ts + la action). Aquí no se comprueba nada:
+ *      cualquiera puede enviar el formulario a mano.
+ *   3. La action devuelve `{ ok, errores, valores, mensaje?, enlace? }`:
+ *      - `errores`: mensaje por campo, pintado por <Error campo="..." />.
+ *      - `valores`: lo escrito, para no perderlo si algo falla.
+ *      - `enlace`: enlace de apoyo bajo el aviso general (p. ej. "ir a
+ *        dar de alta al invitado").
+ *   4. `pending` deshabilita el botón mientras la petición está en vuelo.
+ *   5. Los campos usan `defaultValue` (no controlados): React no los
+ *      reescribe en cada render y siguen siendo editables.
+ *
  * @param socios   lista de socios del servidor de Discord (viene de la
  *                 página, que sí puede llamar a la API con el token).
  * @param discordNombre  el usuario de Discord de quien lo rellena; se

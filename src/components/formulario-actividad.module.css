@@ -4,6 +4,8 @@
    cual; aquí solo se añaden las propias de esta sección: la lista de
    socios con casillas y el texto de ayuda. */
 
+/* Contenedor: mismo ancho que el resto de formularios para que la
+   navegación entre pantallas no cambie de geometría. */
 .wrapper {
   max-width: 760px;
   width: 100%;
@@ -11,6 +13,8 @@
   text-align: left;
 }
 
+/* Cabecera: título + subtítulo que explica qué se registra y quién
+   lo está registrando (nombre de Discord). */
 .header {
   margin-bottom: 1.5rem;
 }
@@ -28,12 +32,16 @@
   font-size: 0.95rem;
 }
 
+/* El nombre de Discord en blurple: identifica al socio que registra
+   la actividad sin competir con el subtítulo. */
 .discordName {
   color: #5865f2;
 }
 
 /* --- Formulario ------------------------------------------------------- */
 
+/* Tarjeta translúcida sobre el fondo oscuro: el formulario se percibe
+   como un panel aparte sin perder la continuidad de la página. */
 .form {
   background: #ffffff08;
   border: 1px solid #ffffff12;
@@ -41,12 +49,16 @@
   padding: 2rem;
 }
 
+/* Sin borde propio: la jerarquía entre bloques la marca la leyenda,
+   no la caja del fieldset. */
 .fieldset {
   border: none;
   padding: 0;
   margin: 0 0 1.75rem;
 }
 
+/* Título de bloque en dorado y versalitas: el dorado agrupa, el
+   blurple (foco/botón) señala dónde se actúa. */
 .legend {
   font-size: 0.8rem;
   font-weight: 700;
@@ -57,6 +69,8 @@
   margin-bottom: 1rem;
 }
 
+/* Dos columnas para los campos cortos (tipo + fecha): acorta el
+   formulario sin dejar huecos largos de lectura. */
 .row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -64,22 +78,29 @@
   margin-bottom: 1rem;
 }
 
+/* Campo: etiqueta pegada a su control para que la relación sea
+   evidente aunque se lea la página de un vistazo. */
 .field {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
 }
 
+/* La última fila de un fieldset cierra sin margen sobrante. */
 .row:last-child {
   margin-bottom: 0;
 }
 
+/* Etiqueta en gris claro: pesa menos que el valor que se escribe, pero
+   sigue siendo legible sobre el fondo oscuro. */
 .label {
   font-size: 0.88rem;
   font-weight: 600;
   color: #c9c9d6;
 }
 
+/* Base compartida de los controles: fondo casi negro (el de la
+   página) para que el campo parezca un hueco, no una pastilla. */
 .input,
 .select,
 .textarea {
@@ -93,6 +114,9 @@
   transition: border-color 0.15s ease;
 }
 
+/* Foco en blurple: sustituye el anillo por defecto del navegador por
+   una señal de color coherente con la paleta (accesibilidad sin romper
+   la estética). */
 .input:focus,
 .select:focus,
 .textarea:focus {
@@ -117,16 +141,23 @@
   text-transform: uppercase;
 }
 
+/* El desplegable "Tipo de actividad" es clicable como un botón. */
 .select {
   cursor: pointer;
 }
 
+/* Error de un campo: va justo debajo del campo, en el mismo rojo del
+   borde invalidado para que la relación se vea sin señalar. */
 .error {
   color: #ff8080;
   font-size: 0.82rem;
   margin: 0;
 }
 
+/* Error global (lo devuelve la server action cuando el fallo no es de
+   un campo concreto, p. ej. un invitado no existente): caja arriba del
+   formulario y `role="alert"` en el JSX para que lo lea el lector de
+   pantalla. */
 .formError {
   background: #e052521f;
   border: 1px solid #e0525259;
@@ -180,6 +211,8 @@
   overflow-y: auto;
 }
 
+/* Sin socios que apuntar: el aviso ocupa la fila entera de la
+   rejilla para no dejar huecos al lado. */
 .listaVacia {
   grid-column: 1 / -1;
   color: #ff8080;
@@ -210,10 +243,14 @@
   background: #ffffff0d;
 }
 
+/* Fila entera teñida de blurple cuando su casilla está marcada: así
+   se ve de un vistazo a quién se le ha apuntado, sin mirar cada casilla. */
 .opcion:has(input:checked) {
   background: #5865f226;
 }
 
+/* La casilla pinta en blurple (accent-color) para que el "marcado"
+   guarde el mismo color que el resto de estados activos del formulario. */
 .opcion input[type="checkbox"] {
   width: 16px;
   height: 16px;
@@ -244,6 +281,8 @@
 
 /* --- Botón ------------------------------------------------------------ */
 
+/* Única acción del formulario: a todo el ancho para que no haya duda
+   de dónde pulsar tras repasar los datos. */
 .submit {
   width: 100%;
   background: #5865f2;
@@ -257,15 +296,21 @@
   transition: background 0.15s ease;
 }
 
+/* Hover: se oscurece un punto. `:not(:disabled)` para que el efecto
+   desaparezca mientras la petición está en vuelo. */
 .submit:hover:not(:disabled) {
   background: #4752c4;
 }
 
+/* Deshabilitado mientras `useActionState` manda la acción: evita el
+   doble clic y la actividad registrada dos veces. */
 .submit:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
+/* Nota discreta bajo el botón: expectativa de qué pasará ahora
+   (la junta lo revisará), sin competir con la acción. */
 .note {
   font-size: 0.8rem;
   color: #6b6b80;
@@ -275,6 +320,8 @@
 
 /* --- Confirmación ------------------------------------------------------ */
 
+/* Éxito: el formulario se sustituye por este panel verde centrado;
+   mismo ancho que la tarjeta para que no salte el layout. */
 .success {
   background: #2e9e5a1f;
   border: 1px solid #2e9e5a59;
@@ -304,6 +351,8 @@
 
 /* --- Móvil ------------------------------------------------------------ */
 
+/* Móvil: columna única y menos relleno; la lista de socios pasa a una
+   sola columna para que cada casilla aproveche el ancho completo. */
 @media (max-width: 640px) {
   .row {
     grid-template-columns: 1fr;

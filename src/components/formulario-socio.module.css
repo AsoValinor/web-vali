@@ -1,6 +1,9 @@
 /* Estilos del formulario de alta de socios.
    Misma paleta que el resto: fondo oscuro, acento dorado y blurple. */
 
+/* Contenedor del alta: ancho limitado para que la lectura de las
+   preguntas de admisión no se estire; centrado y con margen inferior
+   para separarlo del pie de la página. */
 .wrapper {
   max-width: 760px;
   width: 100%;
@@ -8,6 +11,8 @@
   text-align: left;
 }
 
+/* Cabecera de la sección: título + subtítulo con el nombre de Discord,
+   que es por dónde entra quien nos está escribiendo. */
 .header {
   margin-bottom: 1.5rem;
 }
@@ -25,12 +30,17 @@
   font-size: 0.95rem;
 }
 
+/* El nombre de Discord en blurple: resalta el dato que ya conocemos de
+   quien se da de alta, sin competir con el texto del subtítulo. */
 .discordName {
   color: #5865f2;
 }
 
 /* --- Formulario ------------------------------------------------------- */
 
+/* Tarjeta translúcida: el fondo deja entrever el de la página (#0d0d14)
+   para que el formulario se lea como un panel aparte, no como un bloque
+   sólido pegado al fondo. */
 .form {
   background: #ffffff08;
   border: 1px solid #ffffff12;
@@ -38,12 +48,17 @@
   padding: 2rem;
 }
 
+/* Cada fieldset es un bloque temático (datos personales, contacto...):
+   quitarle el borde por defecto del navegador evita la caja doble y
+   deja que la jerarquía la marque solo la leyenda. */
 .fieldset {
   border: none;
   padding: 0;
   margin: 0 0 1.75rem;
 }
 
+/* Título del bloque en dorado y versalitas: el acento dorado es el que
+   usamos para agrupar, el blurple para interactuar. */
 .legend {
   font-size: 0.8rem;
   font-weight: 700;
@@ -54,6 +69,8 @@
   margin-bottom: 1rem;
 }
 
+/* Dos columnas para los campos cortos (nombre/apellidos, DNI/fecha...):
+   acorta el formulario sin perder de vista el orden de lectura. */
 .row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -61,6 +78,8 @@
   margin-bottom: 1rem;
 }
 
+/* Campo = etiqueta encima, control debajo, pegados por el gap: la
+   etiqueta no debe separarse del input al que describe. */
 .field {
   display: flex;
   flex-direction: column;
@@ -72,12 +91,17 @@
   margin-bottom: 0;
 }
 
+/* Etiqueta del campo: gris claro para que pese menos que el valor que
+   se escriba dentro del input. */
 .label {
   font-size: 0.88rem;
   font-weight: 600;
   color: #c9c9d6;
 }
 
+/* Base común de todos los controles: fondo casi negro (el mismo de la
+   página, para que el campo parezca un hueco, no una pastilla) y texto
+   claro por contraste. */
 .input,
 .select,
 .textarea {
@@ -91,6 +115,9 @@
   transition: border-color 0.15s ease;
 }
 
+/* Foco: anillo blurple en lugar del default del navegador; es la
+   señal de "aquí estás escribiendo" y refuerza la accesibilidad por
+   teclado sin romper la estética oscura. */
 .input:focus,
 .select:focus,
 .textarea:focus {
@@ -105,22 +132,31 @@
   border-color: #e05252;
 }
 
+/* El textarea de las preguntas de admisión: se estira hacia abajo a
+   medida que se escribe, pero con mínimo para que las tres preguntas
+   se vean enteras de un vistazo. */
 .textarea {
   resize: vertical;
   min-height: 5rem;
   line-height: 1.5;
 }
 
+/* El desplegable "Tipo de socio" es clicable como un botón. */
 .select {
   cursor: pointer;
 }
 
+/* Error de un campo concreto: siempre debajo del campo al que se
+   refiere, en el mismo rojo del borde para que se relacione sin texto. */
 .error {
   color: #ff8080;
   font-size: 0.82rem;
   margin: 0;
 }
 
+/* Error GLOBAL del formulario (lo devuelve la server action cuando el
+   problema no es de un campo concreto): caja con fondo rojo tenue y
+   `role="alert"` en el JSX para que lo anuncie el lector de pantalla. */
 .formError {
   background: #e052521f;
   border: 1px solid #e0525259;
@@ -134,6 +170,9 @@
 
 /* --- Botón ------------------------------------------------------------ */
 
+/* Acción principal a ancho completo: es el único botón del formulario,
+   así que ocupa todo el ancho para que no haya duda de dónde pulsar.
+   El blurple lo distingue de los enlaces y de los campos. */
 .submit {
   width: 100%;
   background: #5865f2;
@@ -147,15 +186,22 @@
   transition: background 0.15s ease;
 }
 
+/* Hover: se oscurece un punto (mismo tono de Discord) para confirmar
+   que el botón responde. `:not(:disabled)` evita el efecto mientras
+   la petición está en vuelo. */
 .submit:hover:not(:disabled) {
   background: #4752c4;
 }
 
+/* `useActionState` deja el botón en `disabled` mientras manda la
+   solicitud: sin esto, dos clics seguidos darían de alta dos veces. */
 .submit:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
+/* Letra pequeña bajo el botón: expectation management ("la revisará la
+   junta"), sin robar protagonismo a la acción. */
 .note {
   font-size: 0.8rem;
   color: #6b6b80;
@@ -165,6 +211,9 @@
 
 /* --- Confirmación ------------------------------------------------------ */
 
+/* Tras un envío correcto el formulario se sustituye por este panel
+   verde: mismo ancho que la tarjeta para que no haya salto de layout,
+   y centrado porque ya no hay campos que leer. */
 .success {
   background: #2e9e5a1f;
   border: 1px solid #2e9e5a59;
@@ -194,6 +243,8 @@
 
 /* --- Móvil ------------------------------------------------------------ */
 
+/* Las dos columnas de `row` se apilan para que ningún campo quede con
+   la mitad de ancho útil, y la tarjeta gana aire interior. */
 @media (max-width: 640px) {
   .row {
     grid-template-columns: 1fr;

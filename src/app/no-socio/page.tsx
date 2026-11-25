@@ -24,6 +24,9 @@ export default async function NoSocioPage() {
     | { name?: string; isSocio?: boolean; discordId?: string }
     | undefined;
 
+  // Quien YA es socio no debe ver el formulario de alta: si llega aquí
+  // (por URL escrita a mano o por el botón "atrás"), le devolvemos a
+  // su zona. Es la contrapartida del redirect de /socios.
   if (user?.isSocio) {
     redirect("/socios");
   }

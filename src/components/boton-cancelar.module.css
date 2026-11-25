@@ -1,11 +1,19 @@
 /* Botón de cancelar una reserva (tarjeta del listado).
-   Paleta de la sección: rojo suave sobre fondo oscuro. */
+   Paleta de la sección: rojo suave sobre fondo oscuro.
+   Es un formulario de UN solo botón (se envía a la server action de
+   cancelación), así que aquí solo nos importa que la acción se lea como
+   destructiva sin gritar: rojo tenue, no rojo puro. */
 
+/* Formulario contenedor: `display: inline` para que el botón fluya junto
+   al resto de acciones de la tarjeta en vez de ocupar una línea entera. */
 .form {
   display: inline;
   margin: 0;
 }
 
+/* El botón: fondo transparente para no competir con las acciones
+   principales; el borde y el texto en rojo suave bastan para avisar de
+   que cancelar deshace la reserva. */
 .boton {
   background: transparent;
   border: 1px solid #e0525259;
@@ -19,6 +27,8 @@
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 
+/* Hover: el fondo se rellena apenas (misma familia de rojo) como
+   confirmación de que es clicable; transición corta para responder ya. */
 .boton:hover {
   background: #e052521f;
   border-color: #e0525299;
