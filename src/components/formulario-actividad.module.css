@@ -349,6 +349,24 @@
   margin: 0;
 }
 
+/* Enlace-botón bajo la confirmación: vuelve al listado (donde ya se ve
+   la actividad recién creada con sus primeros apuntes). */
+.successLink {
+  display: inline-block;
+  margin-top: 1.5rem;
+  background: #5865f2;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 0.7rem 1.4rem;
+  border-radius: 10px;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+.successLink:hover {
+  background: #4752c4;
+}
+
 /* --- Móvil ------------------------------------------------------------ */
 
 /* Móvil: columna única y menos relleno; la lista de socios pasa a una

@@ -415,6 +415,63 @@ export function validarFormularioActividad(formData: FormData) {
   return { valores, errores };
 }
 
+/**
+ * Valida el formulario de una actividad ABierta al apuntarse
+ * (/socios/actividades/abiertas).
+ *
+ * Es el "otro" formulario de actividades: aquí NO se eligen participantes
+ * (se apuntan solos) y por eso se pide lo que el socio necesita leer
+ * antes de apuntarse: descripción y tope de plazas.
+ *
+ * Diferencias con `validarFormularioActividad`:
+ *   - `descripcion` es obligatoria: sin ella la tarjeta no explica nada.
+ *   - `topePlazas` es OPCIONAL: vacío = sin límite de plazas. Si se
+ *     escribe, ha de ser un entero razonable (nada de "2996" por errata).
+ */
+export function validarFormularioActividadAbierta(formData: FormData) {
+  const valores = {
+    nombre: soloContenido(formData.get("nombre")),
+    descripcion: soloContenido(formData.get("descripcion")),
+    tipo: soloContenido(formData.get("tipo")),
+    fecha: soloContenido(formData.get("fecha")),
+    topePlazas: soloContenido(formData.get("topePlazas")),
+  };
+
+  const errores: Record<string, string> = {};
+  const add = (campo: string, error: string | null) => {
+    if (error) errores[campo] = error;
+  };
+
+  add("nombre", validarTextoRequerido(valores.nombre, "El título", 3));
+  add("descripcion", validarTextoRequerido(valores.descripcion, "La descripción", 10));
+  add("fecha", validarFechaActividad(valores.fecha));
+
+  // Mismo criterio que en el otro formulario: sin esto, quien enviara el
+  // formulario a mano podría meter cualquier texto en el enum de la BD.
+  const tiposValidos = TIPOS_ACTIVIDAD.map((t) => t.valor);
+  if (!tiposValidos.includes(valores.tipo as TipoActividadValor)) {
+    errores.tipo = "Elige un tipo de actividad.";
+  }
+
+  // --- Tope de plazas (opcional) --------------------------------------
+  if (valores.topePlazas) {
+    // Solo dígitos: `Number("12.5")` no falla, así que habría que
+    // comprobarlo aparte; con esta regex el formato ya queda zanjado.
+    if (!/^\d+$/.test(valores.topePlazas)) {
+      errores.topePlazas = "Escribe un número entero de plazas (ejemplo: 12).";
+    } else {
+      const plazas = Number(valores.topePlazas);
+      if (plazas < 1) {
+        errores.topePlazas = "Un tope de 0 plazas no tiene sentido: deja el campo vacío o pon al menos 1.";
+      } else if (plazas > 500) {
+        errores.topePlazas = "Ese tope parece una errata: el máximo razonable es 500 plazas.";
+      }
+    }
+  }
+
+  return { valores, errores };
+}
+
 // ---------------------------------------------------------------------------
 // Formulario de alta de INVITADOS (personas no socias)
 // ---------------------------------------------------------------------------

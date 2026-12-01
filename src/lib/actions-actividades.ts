@@ -12,6 +12,7 @@
 //     Discord. Solo se aceptan IDs que realmente sean socios.
 
 import { revalidatePath } from "next/cache";
+import { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { getSocios } from "@/lib/discord";
@@ -19,6 +20,7 @@ import {
   parsearDnisInvitados,
   soloContenido,
   validarFormularioActividad,
+  validarFormularioActividadAbierta,
   validarListaDnis,
 } from "@/lib/validaciones";
 
@@ -256,4 +258,342 @@ export async function guardarActividad(
     mensaje:
       "¡Actividad registrada! La junta ya puede verla en el listado.",
   };
+}
+
+// ---------------------------------------------------------------------------
+// ACTIVIDADES ABIERTAS (/socios/actividades/abiertas)
+// ---------------------------------------------------------------------------
+//
+// OJO: esta sección es la "otra cara" de las actividades. La de arriba
+// (guardarActividad) REGISTRA algo hecho y elige a los participantes;
+// esta PUBLICA una actividad con TOPE DE PLAZAS y deja que el resto de
+// socios se apunten solos. Son dos flujos distintos sobre la MISMA tabla.
+//
+// Reglas de los apuntes:
+//   - Cualquier socio puede apuntarse a cualquier actividad abierta.
+//   - Solo mientras la actividad no haya pasado (se admite hasta el
+//     final de su propio día: una actividad de hoy se puede apuntar hoy).
+//   - Si tiene tope, el último hueco se lo lleva el primero que llegue:
+//     la comprobación y la escritura van dentro de una transacción con
+//     aislamiento SERIALIZABLE, igual que en las reservas. Dos socios
+//     apuntándose a la vez para la última plaza: pasa UNO y el otro
+//     recibe un mensaje amable (nunca se guarda de más).
+//   - Un socio solo puede salir UNA vez en cada actividad: la restricción
+//     única de la base de datos es la red de seguridad final.
+
+/** Lo que devuelven las acciones de inscripción (las consume useActionState). */
+export type EstadoInscripcion = {
+  ok: boolean;
+  /** Mensaje para el socio: confirmación o motivo del rechazo. */
+  mensaje?: string;
+};
+
+const ESTADO_INSCRIPCION: EstadoInscripcion = { ok: false };
+
+/**
+ * Rechazo "normal" lanzado DENTRO de la transacción (actividad borrada,
+ * ya pasó, ya estabas apuntado...). No es un fallo del sistema: hay que
+ * devolvérselo al socio con calma, sin ensuciar la consola.
+ */
+class InscripcionRechazada extends Error {
+  constructor(public mensaje: string) {
+    super(mensaje);
+  }
+}
+
+/** Lanzado cuando la actividad ya no tiene ningún hueco libre. */
+class SinPlazas extends Error {
+  constructor() {
+    super("No quedan plazas");
+  }
+}
+
+/** Último instante del día de una actividad (las 23:59:59.999). */
+function finDeDia(fecha: Date): Date {
+  const fin = new Date(fecha);
+  fin.setHours(23, 59, 59, 999);
+  return fin;
+}
+
+/** Mensaje por defecto cuando el fallo no es de negocio. */
+function errorGenericoInscripcion(): EstadoInscripcion {
+  return {
+    ...ESTADO_INSCRIPCION,
+    mensaje: "No hemos podido completar la operación. Inténtalo de nuevo en unos minutos.",
+  };
+}
+
+/**
+ * Se ejecuta al enviar el formulario de NUEVA actividad abierta.
+ *
+ * Igual que `guardarActividad`: todo se valida en el servidor y los
+ * errores vuelven como estado serializable. La diferencia es el CONTENIDO
+ * (descripción y tope de plazas en vez de lista de participantes).
+ */
+export async function crearActividadAbierta(
+  _prevState: EstadoActividad,
+  formData: FormData
+): Promise<EstadoActividad> {
+  // ---- 1. ¿Quién es? (responsable: sale de la sesión, nunca del form) ----
+  const session = await auth();
+  const user = session?.user;
+
+  if (!user?.discordId) {
+    return {
+      ...ESTADO_INICIAL,
+      mensaje:
+        "No hemos podido identificar tu cuenta de Discord. Cierra sesión y vuelve a entrar.",
+    };
+  }
+
+  if (!user.isSocio) {
+    return {
+      ...ESTADO_INICIAL,
+      mensaje: "Solo los socios pueden crear actividades.",
+    };
+  }
+
+  // ---- 2. Validar los campos del formulario ------------------------
+  const { valores, errores } = validarFormularioActividadAbierta(formData);
+  if (Object.keys(errores).length > 0) {
+    return { ok: false, errores, valores };
+  }
+
+  // Vacío = sin límite de plazas (lo deja null en la base de datos).
+  const topePlazas = valores.topePlazas ? Number(valores.topePlazas) : null;
+
+  // ---- 3. ¿Es un doble envío? --------------------------------------
+  // Mismo criterio que en guardarActividad: mismo título, tipo, día y
+  // responsable = la misma actividad, no la guardamos dos veces.
+  const duplicada = await prisma.actividad.findFirst({
+    where: {
+      nombre: valores.nombre,
+      tipo: valores.tipo as never,
+      fecha: new Date(valores.fecha),
+      responsableId: user.discordId,
+    },
+  });
+
+  if (duplicada) {
+    return {
+      ...ESTADO_INICIAL,
+      valores,
+      mensaje:
+        "Parece que ya creaste esta misma actividad. No se ha guardado dos veces.",
+    };
+  }
+
+  // ---- 4. Guardar ---------------------------------------------------
+  // Sin participantes: eso es lo que la hace "abierta". La gente se
+  // apunta después, desde el listado.
+  try {
+    await prisma.actividad.create({
+      data: {
+        nombre: valores.nombre,
+        descripcion: valores.descripcion,
+        tipo: valores.tipo as never,
+        // La fecha es la de la actividad, escrita a mano. Igual que en
+        // el registro histórico: nada de `new Date()` del sistema.
+        fecha: new Date(valores.fecha),
+        topePlazas,
+
+        // Responsable: de la sesión. Imposible de cambiar desde el form.
+        responsableId: user.discordId,
+        responsableNombre: user.name ?? null,
+      },
+    });
+  } catch (err) {
+    console.error("Error al crear la actividad abierta:", err);
+    return {
+      ...ESTADO_INICIAL,
+      valores,
+      mensaje:
+        "No hemos podido crear la actividad. Inténtalo de nuevo en unos minutos.",
+    };
+  }
+
+  // Refresca el listado (y el histórico de la junta, que comparte tabla).
+  revalidatePath("/socios/actividades/abiertas");
+  revalidatePath("/socios/actividades");
+
+  return {
+    ok: true,
+    valores,
+    mensaje: "¡Actividad creada! Ya puede apuntarse el resto de socios.",
+  };
+}
+
+/**
+ * Apunta al socio de la sesión a una actividad.
+ *
+ * El id viaja en un campo oculto del formulario (`name="id"`): aunque
+ * alguien lo cambie a mano, aquí solo se usa para buscar la actividad;
+ * QUIÉN se apunta sale SIEMPRE de la sesión.
+ *
+ * Se ejecuta dentro de una transacción SERIALIZABLE para que dos
+ * apuntes simultáneos por la última plaza no se salten el tope.
+ */
+export async function apuntarseActividad(
+  _prevState: EstadoInscripcion,
+  formData: FormData
+): Promise<EstadoInscripcion> {
+  const actividadId = String(formData.get("id") ?? "").trim();
+
+  // ---- 1. ¿Quién es? ------------------------------------------------
+  const session = await auth();
+  const user = session?.user;
+
+  if (!user?.discordId) {
+    return {
+      ...ESTADO_INSCRIPCION,
+      mensaje:
+        "No hemos podido identificar tu cuenta de Discord. Cierra sesión y vuelve a entrar.",
+    };
+  }
+
+  if (!user.isSocio) {
+    return { ...ESTADO_INSCRIPCION, mensaje: "Solo los socios pueden apuntarse." };
+  }
+
+  if (!actividadId) {
+    return { ...ESTADO_INSCRIPCION, mensaje: "No hemos podido identificar la actividad." };
+  }
+
+  // Capturamos en constantes: el cierre del callback de la transacción
+  // no ve el estrechamiento de tipos del `if` de arriba.
+  const discordId = user.discordId;
+  // Fotografía del nombre en este preciso instante (igual que en el
+  // registro histórico): si mañana cambia de apodo, el listado sigue
+  // leyéndose.
+  const nombre = user.name ?? "Socio";
+
+  try {
+    await prisma.$transaction(
+      async (tx) => {
+        const actividad = await tx.actividad.findUnique({
+          where: { id: actividadId },
+        });
+
+        if (!actividad) {
+          throw new InscripcionRechazada(
+            "Esa actividad ya no existe: puede que la hayan borrado."
+          );
+        }
+
+        // Solo se puede apuntar mientras la actividad no haya pasado.
+        // (Se admite hasta el final de su día: la de hoy sigue abierta.)
+        if (finDeDia(actividad.fecha) < new Date()) {
+          throw new InscripcionRechazada(
+            "Esa actividad ya se celebró: no se puede apuntar a ella."
+          );
+        }
+
+        // ¿Ya estaba apuntado? La restricción única de la base de datos
+        // lo impediría igualmente; comprobarlo aquí da mejor mensaje.
+        const yaApuntado = await tx.participanteActividad.findUnique({
+          where: {
+            actividadId_discordId: { actividadId, discordId },
+          },
+        });
+        if (yaApuntado) {
+          throw new InscripcionRechazada("Ya estás apuntado a esta actividad.");
+        }
+
+        // --- El tope ---------------------------------------------------
+        // El conteo va DENTRO de la transacción: con aislamiento
+        // SERIALIZABLE, si dos socios llegan a la vez por la última
+        // plaza, Postgres deja pasar a uno y aborta al otro (que
+        // traducimos a mensaje amable en el catch).
+        if (actividad.topePlazas !== null) {
+          const apuntados = await tx.participanteActividad.count({
+            where: { actividadId },
+          });
+          if (apuntados >= actividad.topePlazas) {
+            throw new SinPlazas();
+          }
+        }
+
+        await tx.participanteActividad.create({
+          data: { actividadId, discordId, nombre },
+        });
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
+    );
+  } catch (err) {
+    if (err instanceof InscripcionRechazada) {
+      return { ...ESTADO_INSCRIPCION, mensaje: err.mensaje };
+    }
+    if (err instanceof SinPlazas) {
+      return {
+        ...ESTADO_INSCRIPCION,
+        mensaje: "No quedan plazas para esa actividad: ya está completa.",
+      };
+    }
+    if (err instanceof Prisma.PrismaClientKnownRequestError) {
+      // P2034 = otro socio se apuntaba a la vez y Postgres ha abortado
+      // la transacción más lenta. Nadie ha quedado apuntado dos veces.
+      if (err.code === "P2034") {
+        return {
+          ...ESTADO_INSCRIPCION,
+          mensaje:
+            "Justo en este momento otro socio se estaba apuntando a esa misma actividad. " +
+            "Nadie ha quedado apuntado dos veces: vuelve a intentarlo.",
+        };
+      }
+      // P2002 = ya salías en la lista (red de seguridad final).
+      if (err.code === "P2002") {
+        return {
+          ...ESTADO_INSCRIPCION,
+          mensaje: "Ya estás apuntado a esta actividad.",
+        };
+      }
+    }
+    console.error("Error al apuntarse a la actividad:", err);
+    return errorGenericoInscripcion();
+  }
+
+  // Refresca el listado: el botón pasa a "Desapuntarse" y el contador
+  // de plazas sube sin recargar a mano.
+  revalidatePath("/socios/actividades/abiertas");
+
+  return { ok: true, mensaje: "¡Apuntado! Ya sales en la lista de participantes." };
+}
+
+/**
+ * Quita al socio de la sesión de una actividad.
+ *
+ * Igual que `cancelarReserva`: se usa como `action` de un formulario
+ * normal (sin useActionState), así que no devuelve estado que mostrar.
+ * La feedback es que el botón vuelve a "Apuntarse" y el contador baja
+ * (revalidatePath). Si no hay sesión o no estaba apuntado, no se hace
+ * NADA: nunca se lanza un error que dejaría una pantalla rota.
+ *
+ * Solo te puedes quitar A TI MISMO: el id de la actividad viaja en un
+ * campo oculto, pero el discordId sale de la sesión, así que cambiarlo
+ * a mano no sirve de nada.
+ */
+export async function desapuntarseActividad(formData: FormData): Promise<void> {
+  const actividadId = String(formData.get("id") ?? "").trim();
+  if (!actividadId) return;
+
+  const session = await auth();
+  const user = session?.user;
+
+  if (!user?.discordId || !user.isSocio) {
+    console.warn("Desapunte rechazado: sin sesión de socio.");
+    return;
+  }
+
+  try {
+    // deleteMany (y no delete): si ya no estabas apuntado simplemente
+    // borra 0 filas, en vez de lanzar P2025 por no encontrar la fila.
+    await prisma.participanteActividad.deleteMany({
+      where: { actividadId, discordId: user.discordId },
+    });
+  } catch (err) {
+    console.error("Error al desapuntarse de la actividad:", err);
+    return;
+  }
+
+  revalidatePath("/socios/actividades/abiertas");
 }

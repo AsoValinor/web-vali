@@ -1,0 +1,87 @@
+/* Estilos del botón de apuntarse/desapuntarse a una actividad abierta.
+   Misma paleta que el resto: blurple para la acción, verde para el
+   estado "apuntado" y gris para lo que ya no se puede hacer. */
+
+.grupo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
+}
+
+/* El formulario no aporta caja: solo envuelve el botón. */
+.form {
+  margin: 0;
+}
+
+/* Acción principal: apuntarse. */
+.boton {
+  background: #5865f2;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 0.55rem 1.2rem;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.boton:hover:not(:disabled) {
+  background: #4752c4;
+}
+.boton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Estado "ya estás apuntado": borde verde y fondo transparente, para
+   que se lea como ESTADO (no como otra acción más llamativa). */
+.botonApuntado {
+  background: #2e9e5a1f;
+  border: 1px solid #2e9e5a66;
+  color: #7edeaa;
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 0.5rem 1.1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.botonApuntado:hover {
+  background: #2e9e5a33;
+}
+
+/* Sin huecos: ni es un botón ni está deshabilitado, es un muro. */
+.completa {
+  background: #ffffff12;
+  border: 1px solid #ffffff26;
+  color: #9a9aad;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+/* Motivo del rechazo (tope alcanzado a última hora, actividad borrada…):
+   alineado a la derecha para quedar pegado al botón que lo ha provocado. */
+.aviso {
+  color: #ff8080;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  margin: 0;
+  text-align: right;
+  max-width: 18rem;
+}
+
+/* Móvil: el bloque queda centrado para que no se pegue al borde. */
+@media (max-width: 640px) {
+  .grupo {
+    align-items: stretch;
+  }
+
+  .aviso {
+    text-align: left;
+    max-width: none;
+  }
+}

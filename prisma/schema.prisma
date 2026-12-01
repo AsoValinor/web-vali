@@ -98,13 +98,33 @@ enum TipoActividad {
   OTROS
 }
 
-// Una fila = una actividad registrada desde /socios/actividades/nueva.
+// Una fila = una actividad. Llega por dos caminos:
+//   - /socios/actividades/nueva    -> registro histórico (participantes
+//                                     elegidos al crearla).
+//   - /socios/actividades/abiertas -> actividad ABierta: descripción y
+//                                     tope de plazas; el resto de socios
+//                                     se apuntan solos desde el listado.
+// Son la misma tabla a propósito: ambas cosas son "actividades" y la
+// junta las ve juntas en /socios/actividades.
 model Actividad {
   id String @id @default(cuid())
 
   // --- Datos de la actividad ------------------------------------
   nombre String
   tipo TipoActividad
+
+  // Texto libre que se muestra en la sección de actividades abiertas
+  // (/socios/actividades/abiertas) para que el resto de socios sepa de
+  // qué va la actividad ANTES de apuntarse. Opcional: si no se escribe,
+  // la tarjeta simplemente no pinta párrafo.
+  descripcion String?
+
+  // Tope de plazas: cuánta gente puede apuntarse como máximo.
+  //   null -> sin límite (cualquier socio puede apuntarse).
+  //   n    -> se cierra solo cuando llega a n socios apuntados.
+  // Solo cuenta SOCIOS: los invitados se apuntan aparte, escribiendo su
+  // DNI, y no ocupan hueco de esta cuenta.
+  topePlazas Int?
 
   // La fecha se escribe A MANO, no se toma del reloj del servidor.
   // Motivo: la actividad puede ser de hoy pero registrarse mañana, y
