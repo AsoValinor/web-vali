@@ -113,7 +113,7 @@ export default async function SociosPage() {
           {/*--- Tarjeta 0: ACTIVIDADES ABIERTAS ------------------------
               La sección "grande" de actividades: crear una con tope de
               plazas y apuntarse a las del resto. Cualquier socio puede. */}
-          <div className={styles.card}>
+          {/*<div className={styles.card}>
             <h3 className={styles.cardTitle}>🎉 Actividades abiertas</h3>
             <p className={styles.cardText}>
               Crea una actividad (título, descripción, tipo y tope de
@@ -125,7 +125,7 @@ export default async function SociosPage() {
             >
               Ver y apuntarse →
             </Link>
-          </div>
+          </div>*/}
 
           {/*<div className={styles.card}>
             <h3 className={styles.cardTitle}>

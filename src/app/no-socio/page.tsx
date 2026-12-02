@@ -55,7 +55,7 @@ export default async function NoSocioPage() {
             <p className={styles.text}>
               Tu cuenta está conectada con Discord, pero todavía no tienes el
               rol <strong>Socio</strong> en el servidor. Si quieres darte de
-              alta, rellena el formulario de abajo y los socios votaran tu acceso en el plazo de una semana.
+              alta, ponte en contacto con un socio
             </p>
           ) : (
             <p className={styles.text}>
@@ -65,7 +65,7 @@ export default async function NoSocioPage() {
             </p>
           )}
 
-          <div className={styles.steps}>
+          {/*<div className={styles.steps}>
             <h2 className={styles.stepsTitle}>¿Cómo hacerse socio?</h2>
             <ol className={styles.list}>
               <li>Inicia sesión con Discord (el botón de abajo).</li>
@@ -76,7 +76,7 @@ export default async function NoSocioPage() {
               </li>
               <li>En el plazo de 1 semana alguien de la junta te escribrá para formalizar tu acceso</li>
             </ol>
-          </div>
+          </div>*/}
 
           <div className={styles.actions}>
             {user ? (
@@ -102,13 +102,13 @@ export default async function NoSocioPage() {
         </div>
 
         {/* ---- Formulario de alta (solo si ha iniciado sesión) ---- */}
-        {user ? (
+        {/*{user ? (
           <FormularioSocio discordNombre={user.name} />
         ) : (
           <p className={styles.formHint}>
             Inicia sesión con Discord para poder rellenar el formulario.
           </p>
-        )}
+        )}*/}
       </main>
 
       <footer className={styles.footer}>
