@@ -244,6 +244,8 @@ export async function guardarReserva(
   const inicio = textoAMinutos(valores.inicio)!;
   const fin = textoAMinutos(valores.fin)!;
   const sala = valores.sala as SalaValor;
+  // La validación de arriba ya garantiza que es un entero >= 1.
+  const participantes = Number(valores.participantes);
 
   // ---- 3. Comprobar choques y guardar EN UNA SOLA transacción -----
   try {
@@ -260,6 +262,7 @@ export async function guardarReserva(
             inicio,
             fin,
             sala,
+            participantes,
             responsableId,
             responsableNombre,
           },
@@ -283,7 +286,9 @@ export async function guardarReserva(
     valores,
     mensaje: `Reserva hecha: ${valores.nombre} — ${diaEnMayuscula(
       valores.dia
-    )}, de ${minutosATexto(inicio)} a ${minutosATexto(fin)}.`,
+    )}, de ${minutosATexto(inicio)} a ${minutosATexto(fin)}, ${participantes} ${
+      participantes === 1 ? "participante" : "participantes"
+    }.`,
   };
 }
 
@@ -356,6 +361,8 @@ export async function modificarReserva(
   const inicio = textoAMinutos(valores.inicio)!;
   const fin = textoAMinutos(valores.fin)!;
   const sala = valores.sala as SalaValor;
+  // La validación de arriba ya garantiza que es un entero >= 1.
+  const participantes = Number(valores.participantes);
 
   try {
     await prisma.$transaction(
@@ -383,6 +390,7 @@ export async function modificarReserva(
             inicio,
             fin,
             sala,
+            participantes,
           },
         });
       },
@@ -403,7 +411,9 @@ export async function modificarReserva(
     valores,
     mensaje: `Reserva modificada: ${valores.nombre} — ${diaEnMayuscula(
       valores.dia
-    )}, de ${minutosATexto(inicio)} a ${minutosATexto(fin)}.`,
+    )}, de ${minutosATexto(inicio)} a ${minutosATexto(fin)}, ${participantes} ${
+      participantes === 1 ? "participante" : "participantes"
+    }.`,
   };
 }
 

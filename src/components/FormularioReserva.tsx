@@ -36,6 +36,7 @@ type ReservaEditable = {
   inicio: string;
   fin: string;
   sala: string;
+  participantes: string;
 };
 
 /**
@@ -108,7 +109,7 @@ export default function FormularioReserva({
   // Al editar, si todavía no hay estado de error, se parte de los datos
   // ACTUALES de la reserva (el formulario sale precargado).
   // El `as` es porque `state.valores` es un Record<string, string>
-  // genérico y aquí solo nos interesan estos cinco campos.
+  // genérico y aquí solo nos interesan estos seis campos.
   const v = (state.valores ?? reserva ?? {}) as Partial<ReservaEditable>;
   const e = state.errores ?? {};
 
@@ -129,13 +130,15 @@ export default function FormularioReserva({
         <p className={styles.subtitle}>
           {modoEdicion ? (
             <>
-              Cambia el nombre, el día, las horas o el espacio. Los cambios
+              Cambia el nombre, el día, las horas, el espacio o los
+              participantes. Los cambios
               se guardan <strong>a tu nombre</strong>: solo tú puedes
               modificar esta reserva.
             </>
           ) : (
             <>
-              Elige el día, la hora y el espacio. Quedas como{" "}
+              Elige el día, la hora, el espacio y cuántos participantes
+              sois. Quedas como{" "}
               <strong>responsable</strong> automáticamente
               {discordNombre && (
                 <>
@@ -187,6 +190,38 @@ export default function FormularioReserva({
               Para qué es la reserva: así quien llegue después sabe qué
               pasa en esa sala.
             </p>
+          </div>
+
+          {/* --- Cuánta gente viene --- */}
+          <div className={styles.row}>
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="participantes">
+                Participantes <span aria-hidden="true">*</span>
+              </label>
+              {/*
+                `type="number"` con `min`/`max` ayuda a escribirlo bien,
+                pero la regla de verdad (entero >= 1) la comprueba el
+                servidor: el navegador se puede saltar con la consola.
+              */}
+              <input
+                className={styles.input}
+                id="participantes"
+                name="participantes"
+                type="number"
+                min={1}
+                max={999}
+                step={1}
+                inputMode="numeric"
+                placeholder="4"
+                defaultValue={v.participantes ?? ""}
+                aria-invalid={!!e.participantes}
+              />
+              <Error campo="participantes" />
+              <p className={styles.hint}>
+                Cuántos vais a ser. Es solo informativo: no cambia qué
+                espacio queda reservado.
+              </p>
+            </div>
           </div>
         </fieldset>
 

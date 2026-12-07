@@ -210,6 +210,7 @@ export function valoresDeReserva(reserva: {
   inicio: number;
   fin: number;
   sala: string;
+  participantes: number;
 }) {
   return {
     nombre: reserva.nombre,
@@ -217,5 +218,8 @@ export function valoresDeReserva(reserva: {
     inicio: minutosATexto(reserva.inicio),
     fin: minutosATexto(reserva.fin),
     sala: reserva.sala,
+    // El formulario trabaja con texto (como el resto de valores); la
+    // conversión a número la hace la server action al guardar.
+    participantes: String(reserva.participantes),
   };
 }

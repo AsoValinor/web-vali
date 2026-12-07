@@ -192,7 +192,7 @@ Resumen:
 | `ParticipanteActividad` | un **socio** apuntado a una actividad | `actividadId`, `discordId`, `nombre` (foto del momento) · único por `(actividadId, discordId)` |
 | `Invitado` | una persona **no socia** dada de alta | `dniNie` (**único**, en mayúsculas), `nombreCompleto`, `fechaNacimiento`, `genero`, `codigoPostal`, `registradoPorId/Nombre` |
 | `ParticipanteInvitado` | un invitado apuntado a una actividad | `actividadId`, `invitadoId`, `nombre`, `dniNie` · único por `(actividadId, invitadoId)` |
-| `ReservaSala` | una reserva de un espacio | `nombre`, `dia`, `inicio`/`fin` (minutos desde medianoche), `sala`, `responsableId/Nombre` |
+| `ReservaSala` | una reserva de un espacio | `nombre`, `dia`, `inicio`/`fin` (minutos desde medianoche), `sala`, `participantes`, `responsableId/Nombre` |
 
 Enums: `TipoSocio`, `EstadoSolicitud` (PENDIENTE/ACEPTADA/RECHAZADA),
 `TipoActividad` (los 7 tipos del formulario), `GeneroInvitado`,

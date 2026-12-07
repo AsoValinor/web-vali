@@ -309,6 +309,26 @@ export function validarFechaReserva(valor: string): string | null {
 }
 
 /**
+ * Valida la cantidad de PARTICIPANTES de una reserva.
+ *
+ * Es un dato informativo (no decide qué espacio cabe), pero tiene que
+ * ser un número entero de 1 en adelante: no se guardan "dos" ni "-3".
+ */
+export function validarParticipantes(valor: string): string | null {
+  if (!valor) return "Indica cuántos participantes sois.";
+
+  if (!/^\d+$/.test(valor)) {
+    return "La cantidad de participantes debe ser un número entero.";
+  }
+
+  const n = Number(valor);
+  if (n < 1) return "Tiene que ser al menos 1 participante.";
+  if (n > 999) return "Esa cantidad parece una errata (máximo 999).";
+
+  return null;
+}
+
+/**
  * Valida TODOS los campos del formulario de reserva.
  *
  * Devuelve los valores recortados y los errores campo a campo, con la
@@ -326,6 +346,7 @@ export function validarFormularioReserva(formData: FormData) {
     inicio: soloContenido(formData.get("inicio")),
     fin: soloContenido(formData.get("fin")),
     sala: soloContenido(formData.get("sala")),
+    participantes: soloContenido(formData.get("participantes")),
   };
 
   const errores: Record<string, string> = {};
@@ -381,6 +402,9 @@ export function validarFormularioReserva(formData: FormData) {
   if (!salasValidas.includes(valores.sala as SalaValor)) {
     errores.sala = "Elige qué espacio quieres reservar.";
   }
+
+  // --- Participantes ------------------------------------------------
+  add("participantes", validarParticipantes(valores.participantes));
 
   return { valores, errores };
 }

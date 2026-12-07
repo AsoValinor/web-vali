@@ -309,6 +309,11 @@ model ReservaSala {
   // Qué espacio ocupa (ver enum SalaReserva).
   sala SalaReserva
 
+  // Cuánta gente se espera: solo es un dato informativo (no decide qué
+  // espacio cabe). El 1 por defecto es para las reservas antiguas, que
+  // se crearon antes de existir este campo.
+  participantes Int @default(1)
+
   // Quién la hizo. Se lee de la sesión, nunca del formulario, para que no
   // se pueda firmar una reserva a nombre de otro socio. Se guarda además
   // el nombre del momento, como copia legible.

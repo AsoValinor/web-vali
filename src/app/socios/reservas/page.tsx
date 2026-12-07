@@ -261,6 +261,15 @@ export default async function ReservasPage({
                       Reservado por{" "}
                       <strong>{r.responsableNombre ?? "un socio"}</strong>
                     </p>
+                    <p className={styles.responsable}>
+                      👥{" "}
+                      <strong>
+                        {r.participantes}{" "}
+                        {r.participantes === 1
+                          ? "participante"
+                          : "participantes"}
+                      </strong>
+                    </p>
 
                     {(esMia || puedeCancelar) && (
                       <div className={styles.acciones}>
