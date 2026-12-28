@@ -228,8 +228,12 @@ export default function FormularioActividad({
                   />
                   <span className={styles.opcionNombre}>{s.displayName}</span>
                   {/* El @ es el que no cambia: ayuda a distinguir si dos
-                      socios tienen el mismo nombre visible. */}
-                  <span className={styles.opcionUsuario}>@{s.username}</span>
+                      socios tienen el mismo nombre visible. Solo se pinta
+                      si aporta algo, es decir, si es distinto del nombre
+                      que ya se muestra justo encima. */}
+                  {s.username !== s.displayName && (
+                    <span className={styles.opcionUsuario}>@{s.username}</span>
+                  )}
                 </label>
               ))
             )}
