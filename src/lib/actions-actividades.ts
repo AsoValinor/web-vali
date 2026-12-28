@@ -219,7 +219,10 @@ export async function guardarActividad(
             // La FOTOGRAFÍA del nombre en este preciso instante.
             // Si mañana cambia de apodo o se va del servidor, el
             // histórico de actividades sigue leyéndose sin huecos.
-            nombre: mapaSocios.get(id)?.username ?? id,
+            // Se guarda el nombre VISIBLE (apodo del servidor →
+            // nombre global → @usuario), que es lo que se ha mostrado
+            // en la lista al marcarlo.
+            nombre: mapaSocios.get(id)?.displayName ?? id,
           })),
         },
 

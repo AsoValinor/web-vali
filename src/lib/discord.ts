@@ -87,13 +87,25 @@ export async function isSocioMember(discordId: string): Promise<boolean> {
 // Listado de socios (para el formulario de actividades)
 // ---------------------------------------------------------------------------
 
-/** Un socio, con los dos nombres que le da Discord. */
+/**
+ * Un socio, con los nombres que le da Discord.
+ *
+ * Discord tiene TRES nombres por persona y este proyecto usa los tres:
+ *   1. `nick`      → el apodo que se pone en ESTE servidor (el más
+ *                    identificativo: "María López" en vez de "user1234").
+ *   2. `global_name` → el nombre global de la cuenta (se cambia en
+ *                    Ajustes de usuario, vale para todos los servidores).
+ *   3. `username`  → el @usuario: único e inmutable.
+ */
 export type SocioDiscord = {
   /** El ID real: lo único inmutable. Es con lo que se guarda en la BD. */
   discordId: string;
   /** Nombre de usuario (@): no se puede cambiar nunca. */
   username: string;
-  /** Nombre visible: el usuario lo puede cambiar cuando quiera. */
+  /**
+   * Lo que se pinta en pantalla. Prioridad:
+   * apodo del servidor → nombre global → @usuario.
+   */
   displayName: string;
 };
 
@@ -135,6 +147,9 @@ export async function getSocios(): Promise<SocioDiscord[]> {
 
     const miembros: {
       roles?: string[];
+      // `nick` es el apodo DENTRO de este servidor (editar perfil del
+      // servidor). `global_name` es el nombre global de la cuenta.
+      nick?: string | null;
       user: { id: string; username: string; global_name?: string | null };
     }[] = await res.json();
 
@@ -144,12 +159,16 @@ export async function getSocios(): Promise<SocioDiscord[]> {
       .map((m) => ({
         discordId: m.user.id,
         username: m.user.username,
-        // global_name es el bonito pero cambiable; si no lo tiene,
-        // nos quedamos con el username para no mostrar un hueco.
-        displayName: m.user.global_name ?? m.user.username,
+        // Prioridad: apodo del servidor (lo que se ve en el servidor,
+        // que es donde se usa esta lista) → nombre global → @usuario,
+        // para no mostrar nunca un hueco.
+        displayName:
+          m.nick?.trim() || m.user.global_name?.trim() || m.user.username,
       }))
-      // localeCompare respeta la ñ y los acentos del castellano.
-      .sort((a, b) => a.username.localeCompare(b.username, "es"));
+      // Se ordena por lo que SE MUESTRA (el nombre visible), no por el
+      // @usuario: si no, la lista saldría en un orden que no coincide
+      // con lo que lee quien la abre.
+      .sort((a, b) => a.displayName.localeCompare(b.displayName, "es"));
   } catch (err) {
     console.error("Error listando socios de Discord:", err);
     return [];
