@@ -1,3 +1,4 @@
+import CampoDni from "@/components/CampoDni";
 import Muestra from "./Muestra";
 import styles from "@/components/campo.module.css";
 import ui from "./ui.module.css";
@@ -45,6 +46,8 @@ function Lista({ id, error }: { id: string; error?: boolean }) {
   );
 }
 
+/** Aquí no se envía nada (ver `intento` en CampoDni). */
+const SIN_ENVIAR = {};
 const FALLO = "Escribe al menos 3 letras.";
 
 export default function Campos() {
@@ -53,6 +56,17 @@ export default function Campos() {
       <div className={ui.campos}>
         <Campo id="ui-c-nombre" etiqueta="Texto">
           <input id="ui-c-nombre" className={styles.control} placeholder="Torneo de Magic" />
+        </Campo>
+        <Campo id="ui-c-dni" etiqueta="DNI/NIE">
+          <CampoDni id="ui-c-dni" intento={SIN_ENVIAR} />
+        </Campo>
+        <Campo id="ui-c-dni-mal" etiqueta="DNI/NIE con error">
+          <CampoDni
+            id="ui-c-dni-mal"
+            intento={SIN_ENVIAR}
+            defaultValue="12345678A"
+            error="El DNI/NIE no es correcto."
+          />
         </Campo>
         <Campo id="ui-c-sala" etiqueta="Lista">
           <Lista id="ui-c-sala" />

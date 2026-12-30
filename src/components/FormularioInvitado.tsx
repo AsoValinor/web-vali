@@ -11,6 +11,7 @@ import { guardarInvitado } from "@/lib/actions-invitados";
 import type { EstadoInvitado } from "@/lib/actions-invitados";
 import { GENEROS_INVITADO } from "@/lib/validaciones";
 import { claseBoton } from "@/components/boton";
+import CampoDni from "@/components/CampoDni";
 import MasInfo from "@/components/MasInfo";
 import estilosCampo from "./campo.module.css";
 import EnlaceTransicion from "@/components/EnlaceTransicion";
@@ -109,20 +110,13 @@ function FormularioInterno({ alRegistrarOtro }: { alRegistrarOtro: () => void })
             <label className={estilosCampo.etiqueta} htmlFor="dniNie">
               DNI/NIE
             </label>
-            <input
-              className={estilosCampo.control}
+            <CampoDni
               id="dniNie"
               name="dniNie"
-              type="text"
-              placeholder="12345678A"
-              // La letra se puede escribir en minúscula: en la base de
-              // datos se guarda en mayúsculas (lo normaliza la acción).
-              autoCapitalize="characters"
-              spellCheck={false}
               defaultValue={v.dniNie ?? ""}
-              aria-invalid={!!e.dniNie}
+              error={e.dniNie}
+              intento={state}
             />
-            <Error campo="dniNie" />
           </div>
 
           <div className={estilosCampo.campo}>

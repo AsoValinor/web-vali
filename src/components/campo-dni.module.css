@@ -1,0 +1,118 @@
+/* Campo de DNI/NIE (CampoDni.tsx): nueve huecos, el último para la letra. Va
+   sobre .control (campo.module.css), que pone el tamaño y el anillo al escribir. */
+
+/* Registrado como color para que pueda cambiar poco a poco. */
+@property --trazo {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+.dni {
+  --relleno: 1rem;
+  /* Ancho de cada hueco. En pantallas estrechas encogen para caber. */
+  --hueco: min(2.25rem, (100cqi - 2 * var(--relleno)) / 9);
+  --trazo: var(--brand);
+
+  container-type: inline-size;
+  position: relative;
+  display: block;
+  transition: --trazo 0.25s ease;
+}
+.dni[data-estado="valido"] { --trazo: var(--status-success); }
+.dni[data-estado="error"] { --trazo: var(--status-danger); }
+
+.dni input {
+  --anillo: var(--trazo);
+
+  width: calc(9 * var(--hueco) + 2 * var(--relleno));
+  height: 3.5rem;
+  /* Letra de ancho fijo: con este espaciado, cada carácter cae centrado en su
+     hueco, y el cursor y la selección siguen siendo los del navegador. */
+  padding: 0 0 0 calc(var(--relleno) + (var(--hueco) - 1ch) / 2);
+  /* La de ancho fijo que carga CampoDni.tsx. */
+  font-family: inherit;
+  font-size: 1.375rem;
+  font-weight: var(--weight-semibold);
+  letter-spacing: calc(var(--hueco) - 1ch);
+  /* Se guarda en mayúsculas: que se vea así desde el principio. */
+  text-transform: uppercase;
+}
+
+/* Sin fondo en ningún estado, solo contorno: lo que habla es el color de las
+   rayas y del borde. Repetido (.dni.dni) para ganar a .control.control:focus. */
+.dni.dni input,
+.dni.dni input:is(:hover, :focus, [aria-invalid="true"]) { background: none; }
+.dni input { border-color: var(--ui-border-strong); }
+.dni[data-estado] input { border-color: var(--trazo); }
+
+.dni::before,
+.dni::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+/* Las rayas de los números: se van encendiendo con lo escrito. */
+.dni::before {
+  left: var(--relleno);
+  bottom: 0.625rem;
+  width: calc(8 * var(--hueco));
+  height: 2px;
+  background: linear-gradient(
+    to right,
+    var(--trazo) calc(var(--escritos) * 12.5%),
+    var(--ui-border-strong) 0
+  );
+  mask: linear-gradient(to right, transparent 14%, black 0 86%, transparent 0)
+    0 0 / var(--hueco) 100%;
+}
+/* La casilla de la letra. */
+.dni::after {
+  left: calc(var(--relleno) + 8 * var(--hueco) + 0.125rem);
+  top: 0.625rem;
+  width: calc(var(--hueco) - 0.25rem);
+  height: 2.25rem;
+  border: 1.5px solid var(--trazo);
+  border-radius: var(--radius-small);
+}
+
+/* Correcto: un visto a la altura de la etiqueta, alineado con el borde derecho
+   del campo. Dentro no hay sitio sin tapar algo. */
+.visto {
+  position: absolute;
+  left: calc(9 * var(--hueco) + 2 * var(--relleno) - 1.25rem);
+  /* El hueco entre etiqueta y campo (.campo), más lo que lo centra con el texto. */
+  bottom: calc(100% + var(--space-sm) + 0.03rem);
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--status-success);
+  fill: none;
+  stroke: var(--on-fill);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.visto path { stroke-dasharray: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .visto { animation: salta 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .visto path { animation: dibuja 0.25s ease-out 0.12s backwards; }
+  @keyframes salta { from { scale: 0; } }
+  @keyframes dibuja { from { stroke-dashoffset: 1; } }
+
+  /* La casilla acusa el resultado: late si cuadra; si no, el campo niega. */
+  .dni[data-estado="valido"]::after { animation: late 0.35s ease-out; }
+  @keyframes late { 40% { scale: 1.12; } }
+  .dni[data-estado="error"] { animation: niega 0.35s ease-out; }
+  @keyframes niega {
+    20%, 60% { translate: -5px; }
+    40%, 80% { translate: 5px; }
+  }
+}
+/* Con colores forzados los fondos desaparecen: que queden las rayas. */
+@media (forced-colors: active) {
+  .dni::before { forced-color-adjust: none; background: CanvasText; }
+}

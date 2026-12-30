@@ -8,6 +8,7 @@ import { enviarSolicitudSocio } from "@/lib/actions";
 import type { EstadoFormulario } from "@/lib/actions";
 import { TIPOS_SOCIO } from "@/lib/validaciones";
 import { claseBoton } from "@/components/boton";
+import CampoDni from "@/components/CampoDni";
 import MasInfo from "@/components/MasInfo";
 import estilosCampo from "./campo.module.css";
 import styles from "./formulario-socio.module.css";
@@ -169,16 +170,13 @@ export default function FormularioSocio({ discordNombre }: { discordNombre?: str
               <label className={estilosCampo.etiqueta} htmlFor="dniNie">
                 DNI / NIE
               </label>
-              <input
-                className={estilosCampo.control}
+              <CampoDni
                 id="dniNie"
                 name="dniNie"
-                type="text"
-                placeholder="12345678A"
                 defaultValue={v.dniNie ?? ""}
-                aria-invalid={!!e.dniNie}
+                error={e.dniNie}
+                intento={state}
               />
-              <Error campo="dniNie" />
             </div>
 
             <div className={estilosCampo.campo}>
