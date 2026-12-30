@@ -21,7 +21,7 @@ import styles from "./page.module.css";
    Qué hace, en una frase: es la PORTADA PÚBLICA. Mira quién eres y
    pinta uno de tres estados:
      1. No hay sesión        -> "Entrar con Discord".
-     2. Sesión sin rol Socio -> carné en blanco y enlace a /no-socio.
+     2. Sesión sin rol Socio -> carné de registrado y enlace a /no-socio.
      3. Sesión con rol Socio -> su carné y enlace a /socios.
 
    La decisión de acceso NO está aquí: esta página solo informa. Las

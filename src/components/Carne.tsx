@@ -8,7 +8,8 @@ import styles from "./carne.module.css";
 
 /**
  * El carné de la asociación, con las medidas de una tarjeta de crédito. Hay un
- * diseño por tipo de socio. Sin el rol Socio sale en blanco, con el borde a trazos.
+ * diseño por tipo de socio y otro, más sencillo y sin brillo, para quien ha
+ * entrado pero no es socio. Sin sesión sale en blanco, con el borde a trazos.
  *
  * Es decorativo respecto a los permisos: no da acceso a nada.
  */
@@ -27,13 +28,15 @@ export default function Carne({
   /** La sesión todavía no lo sabe: de momento solo se usa en /ui. */
   esAliado?: boolean;
 }) {
-  const diseno: Diseno | null = !isSocio
+  const diseno: Diseno | null = !nombre
     ? null
-    : esJunta
-      ? "junta"
-      : esAliado
-        ? "aliado"
-        : "socio";
+    : !isSocio
+      ? "registrado"
+      : esJunta
+        ? "junta"
+        : esAliado
+          ? "aliado"
+          : "socio";
 
   return (
     <CarneAnimado
@@ -46,7 +49,8 @@ export default function Carne({
       {diseno && (
         <>
           <FondoCarne diseno={diseno} />
-          <HoloCarne />
+          {/* El brillo se gana con el alta. */}
+          {isSocio && <HoloCarne />}
         </>
       )}
       <Escudo className={styles.escudo} />

@@ -18,6 +18,8 @@ const GRUPOS: [string, [string, string][]][] = [
     ["on-discord", "Texto e icono"],
   ]],
   ["Carnés", [
+    ["carne-registrado", "Registrado: papel"],
+    ["on-carne-registrado", "Texto y escudo"],
     ["carne-socio", "Socio: verdín"],
     ["on-carne-socio", "Texto y escudo"],
     ["carne-aliado", "Aliado: pátina clara"],
@@ -56,6 +58,7 @@ const GRUPOS: [string, [string, string][]][] = [
 const FONDO: Record<string, string> = {
   "on-fill": "brand",
   "on-discord": "discord",
+  "on-carne-registrado": "carne-registrado",
   "on-carne-socio": "carne-socio",
   "on-carne-aliado": "carne-aliado",
   "on-carne-junta": "carne-junta",

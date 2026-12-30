@@ -8,7 +8,7 @@ export function nombreRol({
   esJunta?: boolean;
   esAliado?: boolean;
 }) {
-  if (!isSocio) return "Todavía sin alta";
+  if (!isSocio) return "Registrado";
   if (esJunta) return "Junta directiva";
   return esAliado ? "Socio aliado" : "Socio";
 }

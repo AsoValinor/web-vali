@@ -247,7 +247,7 @@ export default function UiPage() {
         </p>
 
         <Seccion id="carne">
-          <Muestra titulo="Socio, aliado, junta, sin alta y sin sesión" origen="src/components/Carne.tsx">
+          <Muestra titulo="Socio, aliado, junta, registrado y sin sesión" origen="src/components/Carne.tsx">
             <div className={styles.fila}>
               <Carne nombre="Un nombre de Discord larguísimo" isSocio />
               <Carne nombre="Iker" isSocio esAliado />

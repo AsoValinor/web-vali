@@ -22,8 +22,10 @@
   --discord-hover: #4752c4;
   --on-discord: #ffffff;
 
-  /* Carnés: verdín (socio), pátina clara (aliado) y tinta con letras de oro
-     (junta). Son un objeto: iguales en los dos modos. */
+  /* Carnés: papel (registrado), verdín (socio), pátina clara (aliado) y tinta
+     con letras de oro (junta). Son un objeto: iguales en los dos modos. */
+  --carne-registrado: #ffffff;
+  --on-carne-registrado: #50605c;
   --carne-socio: #0b6b63;
   --on-carne-socio: #ffffff;
   --carne-aliado: #cfe5de;

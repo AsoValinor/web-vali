@@ -1,6 +1,6 @@
 import styles from "./carne.module.css";
 
-export type Diseno = "socio" | "aliado" | "junta";
+export type Diseno = "registrado" | "socio" | "aliado" | "junta";
 
 /** Centro del escudo dentro del carné (ver .escudo en carne.module.css). */
 const CX = 654;
@@ -29,8 +29,15 @@ function rayo(i: number) {
   return `M${punto(186)}L${punto(i % 4 === 0 ? 330 : i % 2 === 0 ? 270 : 225)}`;
 }
 
-/** El viaje del barco del escudo: mar (socio), costa (aliado) y sol (junta). */
+/** El viaje del barco del escudo: en calma (registrado), mar (socio), costa
+    (aliado) y sol (junta). */
 const DIBUJOS: Record<Diseno, React.ReactNode> = {
+  // Una sola ola y quieta: el barco todavía no ha zarpado.
+  registrado: (
+    <g className={styles.calma}>
+      <Ola y={352} w={220} a={30} desfase={130} />
+    </g>
+  ),
   socio: (
     <g className={styles.mar}>
       <Ola y={300} w={92} a={26} desfase={20} />

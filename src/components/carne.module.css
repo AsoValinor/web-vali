@@ -25,6 +25,12 @@
   color: var(--tinta);
   box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--sombra, var(--fondo)) 70%, transparent);
 }
+/* Papel. La sombra es de la tinta de la junta: su propio gris brillaría en modo oscuro. */
+.registrado {
+  --fondo: var(--carne-registrado);
+  --tinta: var(--on-carne-registrado);
+  --sombra: var(--carne-junta);
+}
 .socio { --fondo: var(--carne-socio); --tinta: var(--on-carne-socio); }
 /* Sombra oscura: con su propio color, tan claro, brillaría en modo oscuro. */
 .aliado { --fondo: var(--carne-aliado); --tinta: var(--on-carne-aliado); --sombra: var(--tinta); }
@@ -42,8 +48,9 @@
   /* Sobre un color tan oscuro, el nácar de siempre lo taparía. */
   --brillo: 0.3;
 }
-/* Filo dorado: en modo oscuro el fondo de la página es casi del mismo color. */
-.junta::after {
+/* Filo: el fondo de la página es casi del mismo color (en oscuro el de la junta,
+   que queda dorado; en claro el del registrado). */
+:is(.junta, .registrado)::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -62,6 +69,7 @@
 }
 /* Cada ola oscurece la anterior: el mar gana fondo hacia abajo. */
 .mar { fill: color-mix(in srgb, black 15%, transparent); }
+.calma { fill: color-mix(in srgb, currentColor 9%, transparent); }
 /* Los montes se superponen igual que las olas, en claro. */
 .costa { fill: color-mix(in srgb, currentColor 11%, transparent); }
 .sol { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; opacity: 0.4; }
@@ -73,7 +81,8 @@
   right: 5%;
   height: 59%;
 }
-.carne:not(.activo) .escudo { opacity: 0.55; }
+.carne:not(.activo) .escudo,
+.registrado .escudo { opacity: 0.55; }
 
 /* ---------- Texto ---------- */
 .tipo { font-size: var(--text-sm); font-weight: var(--weight-semibold); }
