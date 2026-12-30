@@ -13,12 +13,10 @@
 // clases base (wrapper, form, field, input...) son idénticas en los dos
 // formularios y así no se duplica la CSS.
 import { useActionState } from "react";
-import Link from "next/link";
 import { crearActividadAbierta } from "@/lib/actions-actividades";
 import type { EstadoActividad } from "@/lib/actions-actividades";
 import { TIPOS_ACTIVIDAD } from "@/lib/validaciones";
 import { claseBoton } from "@/components/boton";
-import Flecha from "@/components/Flecha";
 import Hecho from "@/components/Hecho";
 import MasInfo from "@/components/MasInfo";
 import estilosCampo from "./campo.module.css";
@@ -63,10 +61,11 @@ export default function FormularioActividadAbierta({
         nombre={state.valores?.nombre}
         dia={state.valores?.fecha}
         acciones={
-          <Link className={claseBoton("principal")} href="/socios/actividades/abiertas">
-            Ver las actividades abiertas
-            <Flecha />
-          </Link>
+          // <a> y no Link: recargar deja el formulario limpio (ver
+          // FormularioReserva). El listado ya está justo debajo.
+          <a href="/socios/actividades/abiertas" className={claseBoton("secundario")}>
+            Crear otra
+          </a>
         }
       >
         Ya se puede apuntar el resto de socios.
