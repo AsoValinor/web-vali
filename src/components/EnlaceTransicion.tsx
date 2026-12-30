@@ -20,7 +20,6 @@ export default function EnlaceTransicion({
     irA(href);
   }
 
-  // `prefetch`: la pantalla se queda quieta mientras llega la página nueva,
-  // así que conviene tenerla ya descargada.
+  // `prefetch`: con la página ya descargada, el carné sale nada más pulsar.
   return <Link href={href} prefetch onClick={navegar} {...resto} />;
 }

@@ -117,16 +117,31 @@
    da el ritmo y se hacen subir las opciones. Está aquí y no en
    un módulo porque ::view-transition-* cuelga de <html>.
    ============================================================ */
+/* La curva arranca a velocidad normal: si sale disparada, al primer fotograma
+   que falte en un móvil el carné parece dar un salto. */
 ::view-transition-group(*) {
-  animation-duration: 0.55s;
-  animation-timing-function: cubic-bezier(0.3, 0.9, 0.3, 1);
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.3, 0.3, 0.2, 1);
 }
 ::view-transition-old(root),
 ::view-transition-new(root) { animation-duration: 0.3s; }
-::view-transition-new(opciones) { animation: opciones-suben 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
-::view-transition-old(opciones) { animation: opciones-suben 0.35s ease-in reverse both; }
+
+/* El carné es el mismo en las dos páginas y su dibujo no se reinicia: se mueve
+   solo el nuevo. Fundir los dos hacía ver doble el dibujo. */
+::view-transition-old(carne) { display: none; }
+::view-transition-new(carne) { animation: none; }
+
+/* Lo de debajo se turna: primero sale lo de una página y luego entra lo de la
+   otra, para que el botón de la portada no aparezca encima de las opciones. */
+::view-transition-new(opciones) { animation: opciones-suben 0.45s cubic-bezier(0.2, 0.9, 0.25, 1) 0.1s both; }
+::view-transition-old(opciones) { animation: opciones-suben 0.22s ease-out reverse both; }
+::view-transition-new(entrar) { animation: entrar-aparece 0.25s ease-out 0.2s both; }
+::view-transition-old(entrar) { animation: entrar-aparece 0.12s ease-out reverse both; }
 @keyframes opciones-suben {
   from { transform: translateY(8rem); opacity: 0; }
+}
+@keyframes entrar-aparece {
+  from { opacity: 0; }
 }
 
 * {

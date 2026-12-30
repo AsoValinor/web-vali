@@ -1,5 +1,6 @@
 .page {
-  min-height: 100vh;
+  /* Como la portada: el pie no se mueve al pasar de una a otra. */
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   background: var(--ui-bg);
