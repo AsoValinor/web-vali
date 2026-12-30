@@ -36,7 +36,21 @@
   --luz-cerca: rgb(20 20 20);
   --luz-lejos: rgb(200 200 200);
 }
-.junta { --fondo: var(--carne-junta); --tinta: var(--on-carne-junta); }
+.junta {
+  --fondo: var(--carne-junta);
+  --tinta: var(--on-carne-junta);
+  /* Sobre un color tan oscuro, el nácar de siempre lo taparía. */
+  --brillo: 0.3;
+}
+/* Filo dorado: en modo oscuro el fondo de la página es casi del mismo color. */
+.junta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--tinta) 35%, transparent);
+  border-radius: inherit;
+  pointer-events: none;
+}
 
 /* ---------- Dibujo ---------- */
 .fondo {

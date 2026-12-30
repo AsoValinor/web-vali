@@ -22,8 +22,8 @@ const GRUPOS: [string, [string, string][]][] = [
     ["on-carne-socio", "Texto y escudo"],
     ["carne-aliado", "Aliado: pátina clara"],
     ["on-carne-aliado", "Texto y escudo"],
-    ["carne-junta", "Junta: cobre"],
-    ["on-carne-junta", "Texto y escudo"],
+    ["carne-junta", "Junta: tinta"],
+    ["on-carne-junta", "Texto y escudo: oro"],
   ]],
   ["Brillo de los carnés", [
     ["holo-1", "Rojo"],

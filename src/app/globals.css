@@ -22,14 +22,14 @@
   --discord-hover: #4752c4;
   --on-discord: #ffffff;
 
-  /* Carnés: el mismo metal en tres momentos. Cobre nuevo (junta), verdín
-     (socio) y pátina clara (aliado). Son un objeto: iguales en los dos modos. */
+  /* Carnés: verdín (socio), pátina clara (aliado) y tinta con letras de oro
+     (junta). Son un objeto: iguales en los dos modos. */
   --carne-socio: #0b6b63;
   --on-carne-socio: #ffffff;
   --carne-aliado: #cfe5de;
   --on-carne-aliado: #0b4a44;
-  --carne-junta: #8a4526;
-  --on-carne-junta: #fff1e6;
+  --carne-junta: #15211f;
+  --on-carne-junta: #ead9a6;
 
   /* Brillo de los carnés: el arcoíris de una lámina holográfica, en orden. */
   --holo-1: #ff7a8a;

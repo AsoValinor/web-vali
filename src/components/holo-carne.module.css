@@ -46,7 +46,7 @@
   mask-image: linear-gradient(to top right, rgb(0 0 0 / 0.3) 15%, black 60%);
   transition: opacity 0.8s ease;
 }
-.activo { opacity: 0.6; }
+.activo { opacity: var(--brillo, 0.6); }
 
 /* Permiso del sensor (solo iOS). Va bajo el tipo de socio, el único sitio al que
    no llegan ni el escudo ni un nombre largo. */
