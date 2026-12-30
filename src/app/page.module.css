@@ -4,139 +4,76 @@
    ============================================================ */
 
 .page {
-  min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: #0d0d14;
-  color: #e6e6ef;
+  background: var(--ui-bg);
+  color: var(--ui-text);
 }
 
-/* ---------- Cabecera ---------- */
-.header {
+/* Arriba a la derecha, alineado con el margen de la página. */
+.salir {
+  align-self: flex-end;
+  padding: 1rem 1rem 0;
+}
+
+/* ---------- Carné y mensaje ---------- */
+.content {
+  flex: 1;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  padding: 1rem 2rem;
-  border-bottom: 1px solid #ffffff12;
-}
-
-.logo {
-  font-size: 1.1rem;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  color: #fff;
-}
-.logo span { color: #5865f2; }
-
-.userBox {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-.username { font-size: 0.95rem; color: #c9c9d6; }
-.avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 2px solid #5865f2;
-}
-
-/* ---------- Botones ---------- */
-.btn {
-  border: none;
-  border-radius: 8px;
-  padding: 0.6rem 1.1rem;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: filter 0.15s ease, transform 0.05s ease;
-  font-family: inherit;
-}
-.btn:hover { filter: brightness(1.1); }
-.btn:active { transform: translateY(1px); }
-
-.btnDiscord { background: #5865f2; color: #fff; }
-.btnPrimary { background: #23a559; color: #fff; }
-.btnGhost {
-  background: transparent;
-  color: #c9c9d6;
-  border: 1px solid #ffffff26;
-}
-
-/* ---------- Hero ---------- */
-.hero {
-  text-align: center;
-  padding: 6rem 1.5rem 4rem;
-}
-.heroTitle {
-  font-size: clamp(2rem, 6vw, 3.4rem);
-  font-weight: 800;
-  color: #fff;
-  margin: 0 0 1rem;
-}
-.heroTitle span { color: #5865f2; }
-.heroSub {
-  font-size: 1.15rem;
-  color: #9a9aad;
-  max-width: 560px;
-  margin: 0 auto 2.2rem;
-  line-height: 1.6;
-}
-.heroActions {
-  display: flex;
-  gap: 0.75rem;
   justify-content: center;
-  flex-wrap: wrap;
+  gap: 1.5rem;
+  padding: 1.5rem 1rem 2rem;
 }
-
-/* ---------- Tarjeta de estado de membresía ---------- */
-.status {
-  max-width: 560px;
-  margin: 0 auto 4rem;
-  padding: 1.25rem 1.5rem;
-  border-radius: 14px;
-  border: 1px solid;
+/* Mismo nombre que en /socios: al ir de una a otra, el carné viaja. */
+.carne {
   display: flex;
+  justify-content: center;
+  width: min(100%, 25rem);
+  view-transition-name: carne;
+}
+.mensaje {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 1rem;
-  text-align: left;
-}
-.statusAnon  { background: #ffffff08; border-color: #ffffff1f; }
-.statusNoVip { background: #f0b23215; border-color: #f0b23255; }
-.statusVip   { background: #23a55915; border-color: #23a55955; }
-
-.statusTitle { font-weight: 700; margin: 0 0 0.25rem; font-size: 1rem; }
-.statusText  { margin: 0; font-size: 0.9rem; color: #9a9aad; line-height: 1.5; }
-.statusIcon  { font-size: 1.8rem; }
-
-/* ---------- Funcionalidades ---------- */
-.features {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1.25rem;
-  max-width: 1000px;
-  margin: 0 auto 5rem;
-  padding: 0 1.5rem;
   width: 100%;
+  max-width: 25rem;
+  text-align: center;
 }
-.card {
-  background: #ffffff08;
-  border: 1px solid #ffffff12;
-  border-radius: 14px;
-  padding: 1.75rem;
+.title { font-size: var(--text-xl); font-weight: var(--weight-bold); }
+.text { margin: 0.5rem 0 1.25rem; color: var(--ui-text-muted); }
+
+/* En móvil el botón ocupa el ancho: se alcanza con cualquier pulgar. */
+.mensaje > a,
+.mensaje form,
+.mensaje button { width: 100%; }
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.cardTitle { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.5rem; color: #fff; }
-.cardText  { font-size: 0.92rem; color: #9a9aad; line-height: 1.6; margin: 0; }
-.inlineLink { color: #5865f2; font-weight: 600; }
-.inlineLink:hover { text-decoration: underline; }
+
+/* Escritorio: el carné a un lado y el mensaje al otro.
+   El socio no tiene mensaje: su botón va siempre debajo del carné. */
+@media (min-width: 800px) {
+  .content:not(.soloCarne) { flex-direction: row; gap: clamp(3rem, 8vw, 6rem); padding: 3rem 2rem; }
+  .content:not(.soloCarne) .mensaje { align-items: flex-start; width: auto; max-width: 26rem; text-align: left; }
+  .title { font-size: var(--text-display); }
+  .text { margin: 1rem 0 2rem; font-size: var(--text-lg); }
+  .content:not(.soloCarne) .mensaje :is(a, form, button) { width: auto; }
+}
 
 /* ---------- Pie ---------- */
 .footer {
   margin-top: auto;
   text-align: center;
   padding: 2rem;
-  font-size: 0.85rem;
-  color: #6b6b80;
-  border-top: 1px solid #ffffff12;
+  font-size: var(--text-sm);
+  color: var(--ui-text-muted);
 }

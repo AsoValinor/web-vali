@@ -16,18 +16,13 @@ import {
 } from "@/lib/actions-admision";
 import type { EstadoVoto, SolicitudVisible } from "@/lib/admision";
 import { ETIQUETAS_TIPO } from "@/lib/admision";
+import { claseBoton } from "@/components/boton";
+import estilosCampo from "./campo.module.css";
 import styles from "./tarjeta-admision.module.css";
 
 /** Estado inicial del formulario de voto (para useActionState). */
 const ESTADO_VOTO: EstadoVoto = { ok: false };
 
-function formatearFecha(fecha: Date): string {
-  return new Date(fecha).toLocaleDateString("es-ES", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
 /**
  * Cuenta los días que quedan hasta el cierre de la votación.
  * `Math.max(0, ...)`: si la fecha ya pasó devuelve 0, nunca negativo.
@@ -81,13 +76,11 @@ export default function TarjetaAdmision({
         </div>
 
         <div className={styles.meta}>
-          {yaRechazada ? (
-            <span className={styles.badgeRechazada}>Rechazada</span>
-          ) : (
-            <span className={styles.badge}>
-              ⏳ {dias} {dias === 1 ? "día" : "días"} restantes
-            </span>
-          )}
+          {/* Píldora solo cuando está a punto de cerrarse: es un aviso. En
+              las rechazadas es el plazo que tiene la junta para reactivar. */}
+          <span className={dias <= 2 ? styles.urgente : styles.contador}>
+            {dias} {dias === 1 ? "día restante" : "días restantes"}
+          </span>
           <span
             className={
               votos.length >= votosParaRechazar
@@ -147,18 +140,18 @@ export default function TarjetaAdmision({
         {puedeVotar && !yaRechazada && !yaVotado && (
           <button
             type="button"
-            className={styles.btnContra}
+            className={claseBoton("peligro")}
             onClick={() => setMostrarForm((v) => !v)}
             aria-expanded={mostrarForm}
           >
-            {mostrarForm ? "Cancelar" : "✕ Votar en contra"}
+            {mostrarForm ? "Cancelar" : "Votar en contra"}
           </button>
         )}
 
         {/* Ya emití mi voto aquí: no puedo repetir, así que solo aviso. */}
         {puedeVotar && !yaRechazada && yaVotado && (
-          <span className={styles.yaVotado}>
-            ✓ Ya votaste en contra — no puedes volver a votar
+          <span className={styles.contador}>
+            Ya has votado en contra
           </span>
         )}
 
@@ -170,16 +163,16 @@ export default function TarjetaAdmision({
             mostrar un error de campo, va con useActionState. */}
         {esJunta && yaRechazada && dias > 0 && (
           <form action={() => reactivarVotacion(solicitud.id)}>
-            <button type="submit" className={styles.btnJunta}>
-              ♻️ Reactivar votación
+            <button type="submit" className={claseBoton("aviso")}>
+              Reactivar votación
             </button>
           </form>
         )}
 
         {esJunta && !yaRechazada && (
           <form action={() => marcarTramitada(solicitud.id)}>
-            <button type="submit" className={styles.btnAceptar}>
-              ✓ Marcar como tramitada
+            <button type="submit" className={claseBoton("exito")}>
+              Marcar como tramitada
             </button>
           </form>
         )}
@@ -191,11 +184,11 @@ export default function TarjetaAdmision({
           {/* El campo oculto le dice a la acción a qué solicitud va. */}
           <input type="hidden" name="solicitudId" value={solicitud.id} />
 
-          <label className={styles.labelVoto} htmlFor={`motivo-${solicitud.id}`}>
+          <label className={estilosCampo.etiqueta} htmlFor={`motivo-${solicitud.id}`}>
             Motivo del voto en contra (obligatorio y anónimo)
           </label>
           <textarea
-            className={styles.textareaVoto}
+            className={estilosCampo.control}
             id={`motivo-${solicitud.id}`}
             name="motivo"
             rows={3}
@@ -211,7 +204,12 @@ export default function TarjetaAdmision({
             </p>
           )}
 
-          <button type="submit" className={styles.btnConfirmar} disabled={pending}>
+          <button
+            type="submit"
+            className={claseBoton("peligro", { ancho: true })}
+            disabled={pending}
+            aria-busy={pending}
+          >
             {pending ? "Enviando…" : "Confirmar voto en contra"}
           </button>
         </form>

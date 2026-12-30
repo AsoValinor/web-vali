@@ -41,19 +41,20 @@
 // Las opciones del desplegable "Sala" / "Espacio".
 // `valor` coincide con el enum `SalaReserva` de prisma/schema.prisma, así
 // que lo que llega a la base de datos viene sin tener que convertir.
+// `corta` es el nombre para los listados, donde no sobra sitio.
 export const SALAS = [
-  { valor: "LOCAL", etiqueta: "Todo el local" },
-  { valor: "SALA_PEQUENA", etiqueta: "Sala pequeña completa" },
-  { valor: "SALA_GRANDE", etiqueta: "Sala grande completa" },
-  { valor: "MESA_GRANDE", etiqueta: "Mesa grande de la sala grande" },
-  { valor: "MESA_PEQUENA", etiqueta: "Mesa pequeña de la sala grande" },
+  { valor: "LOCAL", etiqueta: "Todo el local", corta: "Todo el local" },
+  { valor: "SALA_PEQUENA", etiqueta: "Sala pequeña completa", corta: "Sala pequeña" },
+  { valor: "SALA_GRANDE", etiqueta: "Sala grande completa", corta: "Sala grande" },
+  { valor: "MESA_GRANDE", etiqueta: "Mesa grande de la sala grande", corta: "Mesa grande" },
+  { valor: "MESA_PEQUENA", etiqueta: "Mesa pequeña de la sala grande", corta: "Mesa pequeña" },
 ] as const;
 
 export type SalaValor = (typeof SALAS)[number]["valor"];
 
-/** Etiqueta legible de un valor del enum ("SALA_GRANDE" -> "Sala grande..."). */
-export function etiquetaSala(valor: string): string {
-  return SALAS.find((s) => s.valor === valor)?.etiqueta ?? valor;
+/** Nombre corto de un valor del enum ("SALA_GRANDE" -> "Sala grande"). */
+export function etiquetaCortaSala(valor: SalaValor): string {
+  return SALAS.find((s) => s.valor === valor)?.corta ?? valor;
 }
 
 // Para CADA espacio, qué espacios contiene (él mismo incluido).
@@ -183,14 +184,33 @@ export function diaLegible(iso: string): string {
   });
 }
 
-/** "2026-11-15" -> "15 nov" (para los botones de anterior/siguiente). */
-export function diaCorto(iso: string): string {
-  const fecha = fechaADateUTC(iso) ?? fechaADateUTC(hoyISO())!;
-  return fecha.toLocaleDateString("es-ES", {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  });
+// ---------------------------------------------------------------------------
+// Reserva en los listados (agenda y calendario)
+// ---------------------------------------------------------------------------
+
+/** Lo que necesitan las dos vistas del día para pintar una reserva. */
+export type ReservaVista = {
+  id: string;
+  nombre: string;
+  sala: SalaValor;
+  /** Minutos desde medianoche. */
+  inicio: number;
+  fin: number;
+  participantes: number;
+  responsable: string;
+  esMia: boolean;
+  /** Solo decide si se pinta el botón: lo comprueba la server action. */
+  puedeCancelar: boolean;
+};
+
+/** 1 -> "1 persona", 4 -> "4 personas". */
+export function textoPersonas(n: number): string {
+  return `${n} ${n === 1 ? "persona" : "personas"}`;
+}
+
+/** Quién reservó: "Tuya" si es de quien mira; si no, su nombre. */
+export function textoResponsable(reserva: ReservaVista): string {
+  return reserva.esMia ? "Tuya" : reserva.responsable;
 }
 
 // ---------------------------------------------------------------------------

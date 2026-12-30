@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import FormularioInvitado from "@/components/FormularioInvitado";
+import Cabecera from "@/components/Cabecera";
 import styles from "./invitados.module.css";
 
 /**
@@ -16,9 +16,7 @@ import styles from "./invitados.module.css";
  */
 export default async function InvitadosPage() {
   const session = await auth();
-  const user = session?.user as
-    | { name?: string; isSocio?: boolean; esJunta?: boolean }
-    | undefined;
+  const user = session?.user;
 
   // Sin sesión -> que inicie desde la home.
   if (!user) {
@@ -32,39 +30,9 @@ export default async function InvitadosPage() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <div className={styles.logo}>
-          Asociación<span> VALINOR </span>Elkartea
-        </div>
-        <nav className={styles.nav}>
-          <Link href="/socios" className={styles.navLink}>
-            Zona de socios
-          </Link>
-          <Link href="/socios/actividades/nueva" className={styles.navLink}>
-            Registrar actividad
-          </Link>
-          {/* El listado completo es cosa de la junta: a los demás ni se
-              les ofrece la puerta (la página además lo comprueba). */}
-          {user.esJunta && (
-            <Link href="/socios/invitados/listado" className={styles.navLink}>
-              Ver todos los invitados
-            </Link>
-          )}
-          <span className={styles.user}>{user.name}</span>
-        </nav>
-      </header>
+      <Cabecera href="/socios" a="la zona de socios" user={user} />
 
       <main className={styles.content}>
-        <div className={styles.intro}>
-          <h1 className={styles.title}>🎟️ Invitados</h1>
-          <p className={styles.subtitle}>
-            Da de alta a las personas <strong>no socias</strong> que van a
-            asistir a alguna actividad. Solo hace falta registrarlo una vez:
-            después, para apuntarlo, se escribe su DNI/NIE en el formulario
-            de la actividad.
-          </p>
-        </div>
-
         <FormularioInvitado />
       </main>
 

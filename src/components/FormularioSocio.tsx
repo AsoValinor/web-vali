@@ -7,6 +7,9 @@ import { useActionState } from "react";
 import { enviarSolicitudSocio } from "@/lib/actions";
 import type { EstadoFormulario } from "@/lib/actions";
 import { TIPOS_SOCIO } from "@/lib/validaciones";
+import { claseBoton } from "@/components/boton";
+import MasInfo from "@/components/MasInfo";
+import estilosCampo from "./campo.module.css";
 import styles from "./formulario-socio.module.css";
 
 // Estado con el que empieza el formulario: sin errores, sin enviar.
@@ -50,7 +53,6 @@ export default function FormularioSocio({ discordNombre }: { discordNombre?: str
     return (
       <section className={styles.wrapper} aria-live="polite">
         <div className={styles.success}>
-          <span className={styles.successIcon}>✅</span>
           <h2 className={styles.successTitle}>Solicitud enviada</h2>
           <p className={styles.successText}>{state.mensaje}</p>
         </div>
@@ -79,7 +81,7 @@ export default function FormularioSocio({ discordNombre }: { discordNombre?: str
    */
   const Error = ({ campo }: { campo: string }) =>
     e[campo] ? (
-      <p className={styles.error} role="alert">
+      <p className={estilosCampo.error} role="alert">
         {e[campo]}
       </p>
     ) : null;
@@ -87,17 +89,14 @@ export default function FormularioSocio({ discordNombre }: { discordNombre?: str
   return (
     <section className={styles.wrapper}>
       <div className={styles.header}>
-        <h2 className={styles.title}>📝 Solicitud de alta</h2>
-        <p className={styles.subtitle}>
-          Rellena estos datos y la junta revisará tu solicitud.
-          {discordNombre && (
-            <>
-              {" "}
-              Se asociará a tu cuenta de Discord{" "}
-              <strong className={styles.discordName}>{discordNombre}</strong>.
-            </>
-          )}
-        </p>
+        <h2 className={styles.title}>Solicitud de alta</h2>
+        <MasInfo>
+          <li>La junta revisará tu solicitud.</li>
+          <li>
+            Se asociará a tu cuenta de Discord
+            {discordNombre && ` (${discordNombre})`}.
+          </li>
+        </MasInfo>
       </div>
 
       {/*
@@ -132,12 +131,12 @@ export default function FormularioSocio({ discordNombre }: { discordNombre?: str
           <legend className={styles.legend}>Datos personales</legend>
 
           <div className={styles.row}>
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="nombre">
-                Nombre <span aria-hidden="true">*</span>
+            <div className={estilosCampo.campo}>
+              <label className={estilosCampo.etiqueta} htmlFor="nombre">
+                Nombre
               </label>
               <input
-                className={styles.input}
+                className={estilosCampo.control}
                 id="nombre"
                 name="nombre"
                 type="text"
@@ -148,12 +147,12 @@ export default function FormularioSocio({ discordNombre }: { discordNombre?: str
               <Error campo="nombre" />
             </div>
 
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="apellidos">
-                Apellidos <span aria-hidden="true">*</span>
+            <div className={estilosCampo.campo}>
+              <label className={estilosCampo.etiqueta} htmlFor="apellidos">
+                Apellidos
               </label>
               <input
-                className={styles.input}
+                className={estilosCampo.control}
                 id="apellidos"
                 name="apellidos"
                 type="text"
@@ -166,12 +165,12 @@ export default function FormularioSocio({ discordNombre }: { discordNombre?: str
           </div>
 
           <div className={styles.row}>
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="dniNie">
-                DNI / NIE <span aria-hidden="true">*</span>
+            <div className={estilosCampo.campo}>
+              <label className={estilosCampo.etiqueta} htmlFor="dniNie">
+                DNI / NIE
               </label>
               <input
-                className={styles.input}
+                className={estilosCampo.control}
                 id="dniNie"
                 name="dniNie"
                 type="text"
@@ -182,12 +181,12 @@ export default function FormularioSocio({ discordNombre }: { discordNombre?: str
               <Error campo="dniNie" />
             </div>
 
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="fechaNacimiento">
-                Fecha de nacimiento <span aria-hidden="true">*</span>
+            <div className={estilosCampo.campo}>
+              <label className={estilosCampo.etiqueta} htmlFor="fechaNacimiento">
+                Fecha de nacimiento
               </label>
               <input
-                className={styles.input}
+                className={estilosCampo.control}
                 id="fechaNacimiento"
                 name="fechaNacimiento"
                 type="date"
@@ -205,12 +204,12 @@ export default function FormularioSocio({ discordNombre }: { discordNombre?: str
           <legend className={styles.legend}>Contacto</legend>
 
           <div className={styles.row}>
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="email">
-                Email <span aria-hidden="true">*</span>
+            <div className={estilosCampo.campo}>
+              <label className={estilosCampo.etiqueta} htmlFor="email">
+                Email
               </label>
               <input
-                className={styles.input}
+                className={estilosCampo.control}
                 id="email"
                 name="email"
                 type="email"
@@ -222,12 +221,12 @@ export default function FormularioSocio({ discordNombre }: { discordNombre?: str
               <Error campo="email" />
             </div>
 
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="telefono">
-                Teléfono <span aria-hidden="true">*</span>
+            <div className={estilosCampo.campo}>
+              <label className={estilosCampo.etiqueta} htmlFor="telefono">
+                Teléfono
               </label>
               <input
-                className={styles.input}
+                className={estilosCampo.control}
                 id="telefono"
                 name="telefono"
                 type="tel"
@@ -244,26 +243,28 @@ export default function FormularioSocio({ discordNombre }: { discordNombre?: str
         {/* --- Tipo de socio --- */}
         <fieldset className={styles.fieldset}>
           <legend className={styles.legend}>Tipo de socio</legend>
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="tipoSocio">
-              Elige tu cuota <span aria-hidden="true">*</span>
+          <div className={estilosCampo.campo}>
+            <label className={estilosCampo.etiqueta} htmlFor="tipoSocio">
+              Elige tu cuota
             </label>
-            <select
-              className={styles.select}
-              id="tipoSocio"
-              name="tipoSocio"
-              defaultValue={v.tipoSocio ?? ""}
-              aria-invalid={!!e.tipoSocio}
-            >
-              <option value="" disabled>
-                -- Selecciona una opción --
-              </option>
-              {TIPOS_SOCIO.map((t) => (
-                <option key={t.valor} value={t.valor}>
-                  {t.etiqueta} — {t.descripcion}
+            <span className={estilosCampo.lista}>
+              <select
+                className={estilosCampo.control}
+                id="tipoSocio"
+                name="tipoSocio"
+                defaultValue={v.tipoSocio ?? ""}
+                aria-invalid={!!e.tipoSocio}
+              >
+                <option value="" disabled>
+                  Elige una opción
                 </option>
-              ))}
-            </select>
+                {TIPOS_SOCIO.map((t) => (
+                  <option key={t.valor} value={t.valor}>
+                    {t.etiqueta} — {t.descripcion}
+                  </option>
+                ))}
+              </select>
+            </span>
             <Error campo="tipoSocio" />
           </div>
         </fieldset>
@@ -272,13 +273,13 @@ export default function FormularioSocio({ discordNombre }: { discordNombre?: str
         <fieldset className={styles.fieldset}>
           <legend className={styles.legend}>Unas preguntas</legend>
 
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="comoNosConociste">
+          <div className={estilosCampo.campo}>
+            <label className={estilosCampo.etiqueta} htmlFor="comoNosConociste">
               ¿Cómo nos has conocido? ¿En qué actividades de la asociación has
-              participado? <span aria-hidden="true">*</span>
+              participado?
             </label>
             <textarea
-              className={styles.textarea}
+              className={estilosCampo.control}
               id="comoNosConociste"
               name="comoNosConociste"
               rows={3}
@@ -288,13 +289,13 @@ export default function FormularioSocio({ discordNombre }: { discordNombre?: str
             <Error campo="comoNosConociste" />
           </div>
 
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="porqueQuieres">
+          <div className={estilosCampo.campo}>
+            <label className={estilosCampo.etiqueta} htmlFor="porqueQuieres">
               ¿Por qué quieres asociarte? ¿Qué es lo que más te interesa de la
-              asociación? <span aria-hidden="true">*</span>
+              asociación?
             </label>
             <textarea
-              className={styles.textarea}
+              className={estilosCampo.control}
               id="porqueQuieres"
               name="porqueQuieres"
               rows={3}
@@ -304,13 +305,13 @@ export default function FormularioSocio({ discordNombre }: { discordNombre?: str
             <Error campo="porqueQuieres" />
           </div>
 
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="presentacion">
-              (Opcional) Preséntate. Convence a esos socios que aún no te
-              conocen.
+          <div className={estilosCampo.campo}>
+            <label className={estilosCampo.etiqueta} htmlFor="presentacion">
+              Preséntate. Convence a esos socios que aún no te
+              conocen.<span className={estilosCampo.opcional}> (opcional)</span>
             </label>
             <textarea
-              className={styles.textarea}
+              className={estilosCampo.control}
               id="presentacion"
               name="presentacion"
               rows={3}
@@ -325,7 +326,7 @@ export default function FormularioSocio({ discordNombre }: { discordNombre?: str
             pulsa dos veces seguidas no se envía la solicitud dos veces. */}
         <button
           type="submit"
-          className={styles.submit}
+          className={claseBoton("principal", { ancho: true })}
           disabled={pending}
           aria-busy={pending}
         >

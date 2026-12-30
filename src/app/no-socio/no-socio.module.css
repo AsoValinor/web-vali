@@ -2,32 +2,8 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: #0d0d14;
-  color: #e6e6ef;
-}
-
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1rem 2rem;
-  border-bottom: 1px solid #ffffff12;
-}
-
-.logo {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: #fff;
-}
-.logo span {
-  color: #5865f2;
-}
-
-.homeLink {
-  color: #9a9aad;
-  font-size: 0.9rem;
-  font-weight: 600;
+  background: var(--ui-bg);
+  color: var(--ui-text);
 }
 
 .content {
@@ -36,105 +12,69 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 2.5rem;
-  padding: 3rem 1.5rem;
+  gap: var(--space-xl);
+  padding: var(--space-lg) var(--space-page) var(--space-xl);
 }
 
 .card {
   max-width: 520px;
   width: 100%;
-  background: #f0b2320f;
-  border: 1px solid #f0b23240;
-  border-radius: 18px;
-  padding: 2.5rem;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-page);
   text-align: center;
 }
 
-.icon {
-  font-size: 2.75rem;
-  display: block;
-  margin-bottom: 1rem;
-}
-
 .title {
-  font-size: 1.75rem;
-  font-weight: 800;
-  color: #fff;
-  margin-bottom: 0.85rem;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--ui-text);
+  margin-bottom: var(--space-sm);
 }
 
 .text {
-  color: #9a9aad;
-  line-height: 1.65;
-  margin-bottom: 1.75rem;
+  color: var(--ui-text-muted);
+  margin-bottom: var(--space-lg);
 }
 .text strong {
-  color: #f0b232;
+  color: var(--ui-text);
 }
 
 .steps {
-  background: #ffffff08;
-  border: 1px solid #ffffff12;
-  border-radius: 12px;
-  padding: 1.35rem 1.5rem;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-button);
+  padding: var(--space-lg) var(--space-lg);
   text-align: left;
-  margin-bottom: 1.75rem;
+  margin-bottom: var(--space-lg);
 }
 
 .stepsTitle {
-  font-size: 1rem;
-  font-weight: 700;
-  color: #fff;
-  margin-bottom: 0.75rem;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  color: var(--ui-text);
+  margin-bottom: var(--space-sm);
 }
 
 .list {
   margin: 0;
-  padding-left: 1.15rem;
-  color: #c9c9d6;
-  font-size: 0.92rem;
-  line-height: 1.9;
+  padding-left: var(--space-md);
+  color: var(--ui-text);
+  font-size: var(--text-base);
 }
 
 .actions {
   display: flex;
-  gap: 0.75rem;
+  gap: var(--space-md);
   justify-content: center;
   flex-wrap: wrap;
-  margin-bottom: 1.25rem;
-}
-
-.primary {
-  background: #5865f2;
-  color: #fff;
-  font-weight: 600;
-  font-size: 0.92rem;
-  padding: 0.6rem 1.2rem;
-  border-radius: 8px;
-  /* Se usa como <button> del login de Discord: reseteamos lo que el
-     navegador aplica por defecto a los botones. */
-  border: none;
-  cursor: pointer;
-  font-family: inherit;
-  transition: background 0.15s ease;
-}
-.primary:hover {
-  background: #4752c4;
-}
-
-.ghost {
-  background: transparent;
-  border: 1px solid #ffffff26;
-  color: #c9c9d6;
-  font-weight: 600;
-  font-size: 0.92rem;
-  padding: 0.6rem 1.2rem;
-  border-radius: 8px;
+  margin-bottom: var(--space-md);
 }
 
 .help {
-  font-size: 0.83rem;
-  color: #6b6b80;
+  font-size: var(--text-sm);
+  color: var(--ui-text-muted);
   margin: 0;
 }
 
@@ -142,19 +82,18 @@
   max-width: 760px;
   width: 100%;
   text-align: center;
-  color: #6b6b80;
-  font-size: 0.9rem;
-  background: #ffffff08;
-  border: 1px dashed #ffffff26;
-  border-radius: 16px;
-  padding: 2rem;
+  color: var(--ui-text-muted);
+  font-size: var(--text-sm);
+  background: var(--ui-surface);
+  border: 1px dashed var(--ui-border-strong);
+  border-radius: var(--radius-card);
+  padding: var(--space-lg);
   margin: 0;
 }
 
 .footer {
   text-align: center;
-  padding: 2rem;
-  font-size: 0.85rem;
-  color: #6b6b80;
-  border-top: 1px solid #ffffff12;
+  padding: var(--space-lg);
+  font-size: var(--text-sm);
+  color: var(--ui-text-muted);
 }

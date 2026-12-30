@@ -11,6 +11,9 @@ import Link from "next/link";
 import { guardarInvitado } from "@/lib/actions-invitados";
 import type { EstadoInvitado } from "@/lib/actions-invitados";
 import { GENEROS_INVITADO } from "@/lib/validaciones";
+import { claseBoton } from "@/components/boton";
+import MasInfo from "@/components/MasInfo";
+import estilosCampo from "./campo.module.css";
 import styles from "./formulario-invitado.module.css";
 
 // Estado con el que empieza el formulario: sin errores, sin enviar.
@@ -48,14 +51,13 @@ function FormularioInterno({ alRegistrarOtro }: { alRegistrarOtro: () => void })
     return (
       <section className={styles.wrapper} aria-live="polite">
         <div className={styles.success}>
-          <span className={styles.successIcon}>✅</span>
           <h2 className={styles.successTitle}>Invitado registrado</h2>
           <p className={styles.successText}>{state.mensaje}</p>
           <div className={styles.successAcciones}>
-            <button type="button" className={styles.submit} onClick={alRegistrarOtro}>
+            <button type="button" className={claseBoton("principal")} onClick={alRegistrarOtro}>
               Registrar otro invitado
             </button>
-            <Link href="/socios" className={styles.successLink}>
+            <Link href="/socios" className={claseBoton("secundario")}>
               Volver a la zona de socios
             </Link>
           </div>
@@ -71,7 +73,7 @@ function FormularioInterno({ alRegistrarOtro }: { alRegistrarOtro: () => void })
   /** Pinta el mensaje de error de un campo, si tiene. */
   const Error = ({ campo }: { campo: string }) =>
     e[campo] ? (
-      <p className={styles.error} role="alert">
+      <p className={estilosCampo.error} role="alert">
         {e[campo]}
       </p>
     ) : null;
@@ -82,12 +84,13 @@ function FormularioInterno({ alRegistrarOtro }: { alRegistrarOtro: () => void })
   return (
     <section className={styles.wrapper}>
       <div className={styles.header}>
-        <h2 className={styles.title}>🎟️ Dar de alta a un invitado</h2>
-        <p className={styles.subtitle}>
-          Los invitados son personas <strong>no socias</strong> que asisten
-          a una actividad. Regístralos aquí una sola vez y después, al
-          apuntarlos a la actividad, solo tendrás que escribir su DNI/NIE.
-        </p>
+        <h2 className={styles.title}>Dar de alta a un invitado</h2>
+        <MasInfo>
+          <li>Un invitado es una persona no socia que viene a una actividad.</li>
+          <li>Se registra una sola vez. Después, para apuntarlo, basta con su DNI/NIE.</li>
+          <li>El DNI/NIE no se puede repetir. La letra puede ir en minúscula.</li>
+          <li>El DNI/NIE no se muestra en las listas de actividades: solo lo escribe quien apunta al invitado.</li>
+        </MasInfo>
       </div>
 
       {/* `action` apunta a la server action; no usamos onSubmit */}
@@ -102,12 +105,12 @@ function FormularioInterno({ alRegistrarOtro }: { alRegistrarOtro: () => void })
         <fieldset className={styles.fieldset}>
           <legend className={styles.legend}>Datos del invitado</legend>
 
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="dniNie">
-              DNI/NIE <span aria-hidden="true">*</span>
+          <div className={estilosCampo.campo}>
+            <label className={estilosCampo.etiqueta} htmlFor="dniNie">
+              DNI/NIE
             </label>
             <input
-              className={styles.input}
+              className={estilosCampo.control}
               id="dniNie"
               name="dniNie"
               type="text"
@@ -120,19 +123,14 @@ function FormularioInterno({ alRegistrarOtro }: { alRegistrarOtro: () => void })
               aria-invalid={!!e.dniNie}
             />
             <Error campo="dniNie" />
-            <p className={styles.hint}>
-              La letra puede ir en mayúscula o en minúscula; se guarda en
-              mayúsculas. Este es el identificador del invitado: no puede
-              repetirse.
-            </p>
           </div>
 
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="nombreCompleto">
-              Nombre completo <span aria-hidden="true">*</span>
+          <div className={estilosCampo.campo}>
+            <label className={estilosCampo.etiqueta} htmlFor="nombreCompleto">
+              Nombre completo
             </label>
             <input
-              className={styles.input}
+              className={estilosCampo.control}
               id="nombreCompleto"
               name="nombreCompleto"
               type="text"
@@ -144,9 +142,9 @@ function FormularioInterno({ alRegistrarOtro }: { alRegistrarOtro: () => void })
           </div>
 
           <div className={styles.row}>
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="fechaNacimiento">
-                Fecha de nacimiento <span aria-hidden="true">*</span>
+            <div className={estilosCampo.campo}>
+              <label className={estilosCampo.etiqueta} htmlFor="fechaNacimiento">
+                Fecha de nacimiento
               </label>
               {/*
                 `defaultValue` y no `value`: es un campo no controlado.
@@ -154,7 +152,7 @@ function FormularioInterno({ alRegistrarOtro }: { alRegistrarOtro: () => void })
                 el usuario no podría escribir en él.
               */}
               <input
-                className={styles.input}
+                className={estilosCampo.control}
                 id="fechaNacimiento"
                 name="fechaNacimiento"
                 type="date"
@@ -164,36 +162,38 @@ function FormularioInterno({ alRegistrarOtro }: { alRegistrarOtro: () => void })
               <Error campo="fechaNacimiento" />
             </div>
 
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="genero">
-                Género <span aria-hidden="true">*</span>
+            <div className={estilosCampo.campo}>
+              <label className={estilosCampo.etiqueta} htmlFor="genero">
+                Género
               </label>
-              <select
-                className={styles.select}
-                id="genero"
-                name="genero"
-                defaultValue={v.genero ?? ""}
-                aria-invalid={!!e.genero}
-              >
-                <option value="" disabled>
-                  -- Selecciona una opción --
-                </option>
-                {GENEROS_INVITADO.map((g) => (
-                  <option key={g.valor} value={g.valor}>
-                    {g.etiqueta}
+              <span className={estilosCampo.lista}>
+                <select
+                  className={estilosCampo.control}
+                  id="genero"
+                  name="genero"
+                  defaultValue={v.genero ?? ""}
+                  aria-invalid={!!e.genero}
+                >
+                  <option value="" disabled>
+                    Elige una opción
                   </option>
-                ))}
-              </select>
+                  {GENEROS_INVITADO.map((g) => (
+                    <option key={g.valor} value={g.valor}>
+                      {g.etiqueta}
+                    </option>
+                  ))}
+                </select>
+              </span>
               <Error campo="genero" />
             </div>
           </div>
 
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="codigoPostal">
-              Código postal <span aria-hidden="true">*</span>
+          <div className={estilosCampo.campo}>
+            <label className={estilosCampo.etiqueta} htmlFor="codigoPostal">
+              Código postal
             </label>
             <input
-              className={styles.input}
+              className={estilosCampo.control}
               id="codigoPostal"
               name="codigoPostal"
               type="text"
@@ -204,24 +204,17 @@ function FormularioInterno({ alRegistrarOtro }: { alRegistrarOtro: () => void })
               aria-invalid={!!e.codigoPostal}
             />
             <Error campo="codigoPostal" />
-            <p className={styles.hint}>5 dígitos, por ejemplo 28013.</p>
           </div>
         </fieldset>
 
         <button
           type="submit"
-          className={styles.submit}
+          className={claseBoton("principal", { ancho: true })}
           disabled={pending}
           aria-busy={pending}
         >
           {pending ? "Guardando…" : "Registrar invitado"}
         </button>
-
-        <p className={styles.note}>
-          Cualquier socio puede registrar invitados. El DNI/NIE no se
-          muestra en las listas de actividades: solo lo escribe quien
-          apunta al invitado.
-        </p>
       </form>
     </section>
   );

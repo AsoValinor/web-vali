@@ -17,6 +17,10 @@ import Link from "next/link";
 import { crearActividadAbierta } from "@/lib/actions-actividades";
 import type { EstadoActividad } from "@/lib/actions-actividades";
 import { TIPOS_ACTIVIDAD } from "@/lib/validaciones";
+import { claseBoton } from "@/components/boton";
+import Flecha from "@/components/Flecha";
+import MasInfo from "@/components/MasInfo";
+import estilosCampo from "./campo.module.css";
 import styles from "./formulario-actividad.module.css";
 
 // Estado con el que empieza el formulario: sin errores, sin enviar.
@@ -55,12 +59,14 @@ export default function FormularioActividadAbierta({
     return (
       <section className={styles.wrapper} aria-live="polite">
         <div className={styles.success}>
-          <span className={styles.successIcon}>🎉</span>
           <h2 className={styles.successTitle}>Actividad creada</h2>
           <p className={styles.successText}>{state.mensaje}</p>
-          <Link className={styles.successLink} href="/socios/actividades/abiertas">
-            Ver las actividades abiertas →
-          </Link>
+          <div className={styles.successAcciones}>
+            <Link className={claseBoton("principal")} href="/socios/actividades/abiertas">
+              Ver las actividades abiertas
+              <Flecha />
+            </Link>
+          </div>
         </div>
       </section>
     );
@@ -73,7 +79,7 @@ export default function FormularioActividadAbierta({
   /** Pinta el mensaje de error de un campo, si tiene. */
   const Error = ({ campo }: { campo: string }) =>
     e[campo] ? (
-      <p className={styles.error} role="alert">
+      <p className={estilosCampo.error} role="alert">
         {e[campo]}
       </p>
     ) : null;
@@ -85,18 +91,16 @@ export default function FormularioActividadAbierta({
   return (
     <section className={styles.wrapper}>
       <div className={styles.header}>
-        <h2 className={styles.title}>🎉 Crear actividad</h2>
-        <p className={styles.subtitle}>
-          Describe qué vas a organizar y ponle tope de plazas: el resto de
-          socios se apuntará desde el listado de aquí abajo.
-          {discordNombre && (
-            <>
-              {" "}
-              Quedará anunciada a nombre de{" "}
-              <strong className={styles.discordName}>{discordNombre}</strong>.
-            </>
-          )}
-        </p>
+        <h2 className={styles.title}>Crear actividad</h2>
+        <MasInfo>
+          <li>
+            Se anuncia a tu nombre
+            {discordNombre && ` (${discordNombre})`} en el listado de abajo.
+          </li>
+          <li>La descripción es lo único que leen los demás antes de apuntarse.</li>
+          <li>Se pueden apuntar hasta ese día, mientras queden plazas.</li>
+          <li>El tope solo cuenta socios: los invitados se apuntan aparte.</li>
+        </MasInfo>
       </div>
 
       {/* `action` apunta a la server action; no usamos onSubmit */}
@@ -111,12 +115,12 @@ export default function FormularioActividadAbierta({
         <fieldset className={styles.fieldset}>
           <legend className={styles.legend}>Datos de la actividad</legend>
 
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="nombre">
-              Título de la actividad <span aria-hidden="true">*</span>
+          <div className={estilosCampo.campo}>
+            <label className={estilosCampo.etiqueta} htmlFor="nombre">
+              Título de la actividad
             </label>
             <input
-              className={styles.input}
+              className={estilosCampo.control}
               id="nombre"
               name="nombre"
               type="text"
@@ -127,12 +131,12 @@ export default function FormularioActividadAbierta({
             <Error campo="nombre" />
           </div>
 
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="descripcion">
-              Descripción <span aria-hidden="true">*</span>
+          <div className={estilosCampo.campo}>
+            <label className={estilosCampo.etiqueta} htmlFor="descripcion">
+              Descripción
             </label>
             <textarea
-              className={styles.textarea}
+              className={estilosCampo.control}
               id="descripcion"
               name="descripcion"
               rows={4}
@@ -141,39 +145,37 @@ export default function FormularioActividadAbierta({
               aria-invalid={!!e.descripcion}
             />
             <Error campo="descripcion" />
-            <p className={styles.hint}>
-              Es lo único que lee el resto de socios antes de apuntarse:
-              cuanta más claridad, más apuntes.
-            </p>
           </div>
 
           <div className={styles.row}>
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="tipo">
-                Tipo de actividad <span aria-hidden="true">*</span>
+            <div className={estilosCampo.campo}>
+              <label className={estilosCampo.etiqueta} htmlFor="tipo">
+                Tipo de actividad
               </label>
-              <select
-                className={styles.select}
-                id="tipo"
-                name="tipo"
-                defaultValue={v.tipo ?? ""}
-                aria-invalid={!!e.tipo}
-              >
-                <option value="" disabled>
-                  -- Selecciona una opción --
-                </option>
-                {TIPOS_ACTIVIDAD.map((t) => (
-                  <option key={t.valor} value={t.valor}>
-                    {t.etiqueta}
+              <span className={estilosCampo.lista}>
+                <select
+                  className={estilosCampo.control}
+                  id="tipo"
+                  name="tipo"
+                  defaultValue={v.tipo ?? ""}
+                  aria-invalid={!!e.tipo}
+                >
+                  <option value="" disabled>
+                    Elige una opción
                   </option>
-                ))}
-              </select>
+                  {TIPOS_ACTIVIDAD.map((t) => (
+                    <option key={t.valor} value={t.valor}>
+                      {t.etiqueta}
+                    </option>
+                  ))}
+                </select>
+              </span>
               <Error campo="tipo" />
             </div>
 
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="fecha">
-                Día de la actividad <span aria-hidden="true">*</span>
+            <div className={estilosCampo.campo}>
+              <label className={estilosCampo.etiqueta} htmlFor="fecha">
+                Día de la actividad
               </label>
               {/*
                 `defaultValue` y no `value`: es un campo no controlado.
@@ -181,7 +183,7 @@ export default function FormularioActividadAbierta({
                 usuario no podría escribir en él.
               */}
               <input
-                className={styles.input}
+                className={estilosCampo.control}
                 id="fecha"
                 name="fecha"
                 type="date"
@@ -189,19 +191,15 @@ export default function FormularioActividadAbierta({
                 aria-invalid={!!e.fecha}
               />
               <Error campo="fecha" />
-              <p className={styles.hint}>
-                Mientras no pase ese día, el resto de socios podrá
-                apuntarse.
-              </p>
             </div>
           </div>
 
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="topePlazas">
-              Tope de plazas
+          <div className={estilosCampo.campo}>
+            <label className={estilosCampo.etiqueta} htmlFor="topePlazas">
+              Tope de plazas<span className={estilosCampo.opcional}> (opcional)</span>
             </label>
             <input
-              className={styles.input}
+              className={estilosCampo.control}
               id="topePlazas"
               name="topePlazas"
               type="number"
@@ -213,26 +211,18 @@ export default function FormularioActividadAbierta({
               aria-invalid={!!e.topePlazas}
             />
             <Error campo="topePlazas" />
-            <p className={styles.hint}>
-              Número máximo de socios apuntados. Déjalo vacío si no quieres
-              límite. Solo cuenta socios: los invitados se apuntan aparte.
-            </p>
+            <p className={styles.hint}>Déjalo vacío para no poner límite.</p>
           </div>
         </fieldset>
 
         <button
           type="submit"
-          className={styles.submit}
+          className={claseBoton("principal", { ancho: true })}
           disabled={pending}
           aria-busy={pending}
         >
           {pending ? "Creando…" : "Crear actividad"}
         </button>
-
-        <p className={styles.note}>
-          Una vez creada, aparecerá abajo en el listado para que el resto de
-          socios se apunten.
-        </p>
       </form>
     </section>
   );

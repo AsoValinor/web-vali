@@ -1,0 +1,136 @@
+/* Carné de socio (Carne.tsx). El dibujo de cada tipo está en FondoCarne.tsx. */
+
+.carne {
+  container-type: inline-size;
+  position: relative;
+  /* Los dibujos se quedan dentro del carné y por debajo del texto. */
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: min(100%, 25rem);
+  /* Medidas de una tarjeta de crédito (ISO 7810 ID-1), en milímetros. */
+  aspect-ratio: 85.6 / 53.98;
+  padding: 1.25rem;
+  border: 1.5px dashed var(--ui-border-strong);
+  border-radius: var(--radius-card);
+  color: var(--ui-text-muted);
+}
+
+/* ---------- Un color por tipo ---------- */
+.activo {
+  border: none;
+  background: var(--fondo);
+  color: var(--tinta);
+  box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--sombra, var(--fondo)) 70%, transparent);
+}
+.socio { --fondo: var(--carne-socio); --tinta: var(--on-carne-socio); }
+/* Sombra oscura: con su propio color, tan claro, brillaría en modo oscuro. */
+.aliado { --fondo: var(--carne-aliado); --tinta: var(--on-carne-aliado); --sombra: var(--tinta); }
+/* Un fondo tan claro no se puede encender más: se tiñe, que es lo inverso. */
+.aliado > * {
+  --mezcla: multiply;
+  --inversion: invert(1);
+  /* Invertida, la luz sería una mancha oscura: se tiñe lejos y se aclara cerca. */
+  --luz-cerca: rgb(20 20 20);
+  --luz-lejos: rgb(200 200 200);
+}
+.junta { --fondo: var(--carne-junta); --tinta: var(--on-carne-junta); }
+
+/* ---------- Dibujo ---------- */
+.fondo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+/* Cada ola oscurece la anterior: el mar gana fondo hacia abajo. */
+.mar { fill: color-mix(in srgb, black 15%, transparent); }
+/* Los montes se superponen igual que las olas, en claro. */
+.costa { fill: color-mix(in srgb, currentColor 11%, transparent); }
+.sol { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; opacity: 0.4; }
+
+/* En porcentaje, para que el sol quede siempre centrado en él. */
+.escudo {
+  position: absolute;
+  top: 8%;
+  right: 5%;
+  height: 59%;
+}
+.carne:not(.activo) .escudo { opacity: 0.55; }
+
+/* ---------- Texto ---------- */
+.tipo { font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+.titular { display: flex; align-items: center; gap: 0.75rem; }
+.nombre {
+  /* Hasta dos líneas: los nombres de Discord pueden ser largos. */
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-width: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+@container (min-width: 21rem) {
+  .nombre { font-size: var(--text-xl); }
+}
+.avatar { flex-shrink: 0; border-radius: 50%; }
+
+/* Entra una vez, como al sacar el pase de la cartera. */
+@media (prefers-reduced-motion: no-preference) {
+  .activo { animation: sacar 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @keyframes sacar {
+    from { transform: translateY(2.5rem); opacity: 0; }
+  }
+  /* Entre la portada y /socios ya viaja solo (ver useTransicion.ts). */
+  :root[data-navegado] .activo { animation: none; }
+
+  /* Movimiento de los dibujos, en unidades del SVG (856 = todo el ancho). */
+
+  /* `transform` lleva el avance y `translate` el vaivén: así no se pisan. */
+  .mar path {
+    animation:
+      avanzar 11s linear infinite,
+      mecer 3.5s ease-in-out infinite alternate;
+  }
+  .mar path:nth-child(2) { animation-delay: 0s, -1.2s; }
+  .mar path:nth-child(3) { animation-delay: 0s, -2.4s; }
+  .mar path:nth-child(4) { animation-delay: 0s, -3.6s; }
+  @keyframes avanzar {
+    to { transform: translateX(var(--avance)); }
+  }
+  @keyframes mecer {
+    from { translate: 0 -10px; }
+    to { translate: 0 10px; }
+  }
+
+  /* La costa vista desde el barco: lo cercano se desplaza más que lo lejano. */
+  .costa path { animation: pasar 7s ease-in-out infinite alternate; }
+  .costa path:nth-child(1) { --paso: 14px; }
+  .costa path:nth-child(2) { --paso: 36px; }
+  .costa path:nth-child(3) { --paso: 70px; }
+  @keyframes pasar {
+    from { transform: translateX(var(--paso)); }
+    to { transform: translateX(calc(-1 * var(--paso))); }
+  }
+
+  /* El dibujo de los rayos se repite cada 15 grados: el giro no tiene corte. */
+  .sol {
+    transform-origin: 654px 202px;
+    animation:
+      girar 7s linear infinite,
+      brillar 3.5s ease-in-out infinite alternate;
+  }
+  @keyframes girar {
+    to { transform: rotate(15deg); }
+  }
+  @keyframes brillar {
+    from { scale: 0.97; opacity: 0.3; }
+    to { scale: 1.08; opacity: 0.65; }
+  }
+}

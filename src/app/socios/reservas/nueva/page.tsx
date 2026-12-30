@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 // el nombre para mostrarlo como aviso. El socio responsable REAL lo
 // lee la server action desde la sesión, nunca del formulario.
 import FormularioReserva from "@/components/FormularioReserva";
+import Cabecera from "@/components/Cabecera";
 import styles from "../reservas.module.css";
 
 /**
@@ -15,9 +16,7 @@ import styles from "../reservas.module.css";
  */
 export default async function NuevaReservaPage() {
   const session = await auth();
-  const user = session?.user as
-    | { name?: string; isSocio?: boolean; discordId?: string }
-    | undefined;
+  const user = session?.user;
 
   // Sin sesión -> que inicie desde la home.
   if (!user) {
@@ -31,20 +30,7 @@ export default async function NuevaReservaPage() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <div className={styles.logo}>
-          Asociación<span> VALINOR </span>Elkartea
-        </div>
-        <nav className={styles.nav}>
-          <a href="/socios" className={styles.navLink}>
-            Zona de socios
-          </a>
-          <a href="/socios/reservas" className={styles.navLink}>
-            Ver reservas
-          </a>
-          <span className={styles.user}>{user.name}</span>
-        </nav>
-      </header>
+      <Cabecera href="/socios/reservas" a="reservas" user={user} />
 
       <main className={styles.content}>
         <FormularioReserva discordNombre={user.name ?? undefined} />

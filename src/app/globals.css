@@ -1,5 +1,134 @@
 /* Estilos globales: se aplican a toda la web */
 
+/* ============================================================
+   PALETA — la única lista de colores de la web. En el resto del CSS
+   se usa siempre var(--...), nunca un hex suelto.
+
+   light-dark(claro, oscuro) elige según `color-scheme`: por defecto
+   el del sistema; <html data-theme="light|dark"> lo fuerza.
+   Se ve entera, con su contraste, en /ui (solo en desarrollo).
+   ============================================================ */
+:root {
+  color-scheme: light dark;
+
+  /* Marca: el verdín del escudo. Acciones, enlaces y foco. */
+  --brand: light-dark(#0b6b63, #55c2b4);
+  --brand-hover: light-dark(#07514b, #7fd6ca);
+  /* Texto encima de un relleno de marca o de estado. */
+  --on-fill: light-dark(#ffffff, #0f1615);
+
+  /* Marca de Discord: solo para su botón. Igual en los dos modos. */
+  --discord: #5865f2;
+  --discord-hover: #4752c4;
+  --on-discord: #ffffff;
+
+  /* Carnés: el mismo metal en tres momentos. Cobre nuevo (junta), verdín
+     (socio) y pátina clara (aliado). Son un objeto: iguales en los dos modos. */
+  --carne-socio: #0b6b63;
+  --on-carne-socio: #ffffff;
+  --carne-aliado: #cfe5de;
+  --on-carne-aliado: #0b4a44;
+  --carne-junta: #8a4526;
+  --on-carne-junta: #fff1e6;
+
+  /* Brillo de los carnés: el arcoíris de una lámina holográfica, en orden. */
+  --holo-1: #ff7a8a;
+  --holo-2: #ffd166;
+  --holo-3: #8fe388;
+  --holo-4: #5fe3d9;
+  --holo-5: #7aa2ff;
+  --holo-6: #c98bff;
+
+  /* Estado: solo para decir que algo va bien, avisa o falla. */
+  --status-success: light-dark(#3a6f1c, #93cc6e);
+  --status-warning: light-dark(#855400, #e8b44f);
+  --status-danger: light-dark(#b02f28, #f58d83);
+
+  /* Interfaz: fondos, bordes y texto. */
+  --ui-bg: light-dark(#f3f7f6, #0f1615);
+  --ui-surface: light-dark(#ffffff, #18211f);
+  --ui-surface-alt: light-dark(#e4edeb, #24302d);
+  --ui-border: light-dark(#cddad7, #33413e);
+  --ui-border-strong: light-dark(#6f817d, #738783);
+  --ui-text: light-dark(#14201e, #e8efed);
+  --ui-text-muted: light-dark(#50605c, #a3b3af);
+
+  /* Fondos suaves: se derivan de los de arriba, no son colores nuevos. */
+  --brand-soft: color-mix(in srgb, var(--brand) 14%, var(--ui-surface));
+  --status-success-soft: color-mix(in srgb, var(--status-success) 14%, var(--ui-surface));
+  --status-warning-soft: color-mix(in srgb, var(--status-warning) 14%, var(--ui-surface));
+  --status-danger-soft: color-mix(in srgb, var(--status-danger) 14%, var(--ui-surface));
+}
+
+/* ============================================================
+   TIPOGRAFÍA — siete tamaños y tres grosores (400 es el normal).
+   xs: perfil de la cabecera, "Más información" · sm: etiquetas, ayudas, botones · base: texto y campos · lg: título de
+   tarjeta · xl: título de sección · 2xl: título de página · display: portada
+   ============================================================ */
+:root {
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+  --text-display: clamp(2.25rem, 6vw, 3.5rem);
+
+  --weight-semibold: 600;
+  --weight-bold: 700;
+}
+
+/* Espacios: todos los márgenes, rellenos y huecos salen de aquí.
+   xs: título y su detalle · sm: etiqueta y campo · md: entre tarjetas
+   lg: entre campos y entre bloques · xl: entre secciones.
+   page: margen lateral de la página y relleno de las tarjetas. */
+:root {
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-page: clamp(1rem, 4vw, 1.5rem);
+}
+
+/* Esquinas: squircle en todo lo redondeado, avatares incluidos. Una squircle se
+   ve más cerrada que una circular del mismo radio, así que donde el navegador
+   la soporta los radios suben; donde no, queda la esquina normal. */
+:root {
+  --radius-small: 6px;
+  --radius-button: 10px;
+  --radius-card: 16px;
+}
+@supports (corner-shape: squircle) {
+  :root {
+    --radius-small: 9px;
+    --radius-button: 18px;
+    --radius-card: 28px;
+  }
+  *, ::before, ::after { corner-shape: squircle; }
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+/* ============================================================
+   TRANSICIÓN entre la portada y /socios (useTransicion.ts).
+   El carné viaja solo, porque se llama igual en las dos páginas; aquí se le
+   da el ritmo y se hacen subir las opciones. Está aquí y no en
+   un módulo porque ::view-transition-* cuelga de <html>.
+   ============================================================ */
+::view-transition-group(*) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 0.3s; }
+::view-transition-new(opciones) { animation: opciones-suben 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+::view-transition-old(opciones) { animation: opciones-suben 0.35s ease-in reverse both; }
+@keyframes opciones-suben {
+  from { transform: translateY(8rem); opacity: 0; }
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -7,10 +136,22 @@
 }
 
 body {
-  background: #0d0d14;
-  color: #e6e6ef;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--ui-bg);
+  color: var(--ui-text);
+  font-size: var(--text-base);
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  text-wrap: balance;
+}
+/* Inter pide algo menos de espacio entre letras en tamaños grandes. */
+h1 {
+  letter-spacing: -0.02em;
 }
 
 a {
@@ -18,6 +159,9 @@ a {
   text-decoration: none;
 }
 
-button {
+button,
+input,
+select,
+textarea {
   font-family: inherit;
 }

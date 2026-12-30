@@ -14,6 +14,11 @@ import Link from "next/link";
 import { guardarReserva, modificarReserva } from "@/lib/actions-reservas";
 import type { EstadoReserva } from "@/lib/actions-reservas";
 import { SALAS } from "@/lib/reservas";
+import { claseBoton } from "@/components/boton";
+import Flecha from "@/components/Flecha";
+import { claseEnlace } from "@/components/enlace";
+import MasInfo from "@/components/MasInfo";
+import estilosCampo from "./campo.module.css";
 import styles from "./formulario-reserva.module.css";
 
 // Estado con el que empieza el formulario: sin errores, sin enviar.
@@ -77,14 +82,14 @@ export default function FormularioReserva({
     return (
       <section className={styles.wrapper} aria-live="polite">
         <div className={styles.success}>
-          <span className={styles.successIcon}>✅</span>
           <h2 className={styles.successTitle}>
             {modoEdicion ? "Cambios guardados" : "Reserva hecha"}
           </h2>
           <p className={styles.successText}>{state.mensaje}</p>
           <div className={styles.successAcciones}>
-            <Link href="/socios/reservas" className={styles.successLink}>
-              Ver las reservas del día →
+            <Link href="/socios/reservas" className={claseBoton("secundario")}>
+              Ver las reservas del día
+              <Flecha />
             </Link>
             {/* <a> normal a propósito: al recargar la página entera vuelve
                 a montarse el formulario con estado limpio (con un Link a
@@ -95,7 +100,7 @@ export default function FormularioReserva({
                   ? `/socios/reservas/editar/${reserva.id}`
                   : "/socios/reservas/nueva"
               }
-              className={styles.successLink}
+              className={claseBoton("secundario")}
             >
               {modoEdicion ? "Seguir modificando" : "Reservar otro hueco"}
             </a>
@@ -116,7 +121,7 @@ export default function FormularioReserva({
   /** Pinta el mensaje de error de un campo, si tiene. */
   const Error = ({ campo }: { campo: string }) =>
     e[campo] ? (
-      <p className={styles.error} role="alert">
+      <p className={estilosCampo.error} role="alert">
         {e[campo]}
       </p>
     ) : null;
@@ -125,38 +130,24 @@ export default function FormularioReserva({
     <section className={styles.wrapper}>
       <div className={styles.header}>
         <h2 className={styles.title}>
-          {modoEdicion ? "✏️ Modificar reserva" : "🗓️ Nueva reserva"}
+          {modoEdicion ? "Modificar reserva" : "Nueva reserva"}
         </h2>
-        <p className={styles.subtitle}>
-          {modoEdicion ? (
-            <>
-              Cambia el nombre, el día, las horas, el espacio o los
-              participantes. Los cambios
-              se guardan <strong>a tu nombre</strong>: solo tú puedes
-              modificar esta reserva.
-            </>
-          ) : (
-            <>
-              Elige el día, la hora, el espacio y cuántos participantes
-              sois. Quedas como{" "}
-              <strong>responsable</strong> automáticamente
-              {discordNombre && (
-                <>
-                  {" "}
-                  (como{" "}
-                  <strong className={styles.discordName}>
-                    {discordNombre}
-                  </strong>
-                </>
-              )}
-              .
-            </>
-          )}{" "}
-          <Link href="/socios/reservas" className={styles.enlace}>
-            Consulta qué está ocupado
-          </Link>
-          .
-        </p>
+        <MasInfo>
+          <li>
+            Quedas como responsable
+            {discordNombre && ` (${discordNombre})`}: solo tú puedes modificar la reserva.
+          </li>
+          <li>El nombre ayuda a los demás a saber qué pasa en esa sala.</li>
+          <li>El número de participantes es solo informativo.</li>
+          <li>La sala grande completa ocupa también sus dos mesas. La sala pequeña va aparte.</li>
+          <li>Una reserva puede empezar a la misma hora a la que acaba otra.</li>
+          <li>Si el hueco ya está ocupado, te avisamos y no se guarda nada.</li>
+          <li>
+            <Link href="/socios/reservas" className={claseEnlace}>
+              Consulta qué está ocupado
+            </Link>
+          </li>
+        </MasInfo>
       </div>
 
       {/* `action` apunta a la server action; no usamos onSubmit */}
@@ -172,12 +163,12 @@ export default function FormularioReserva({
         <fieldset className={styles.fieldset}>
           <legend className={styles.legend}>Datos de la reserva</legend>
 
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="nombre">
-              Nombre <span aria-hidden="true">*</span>
+          <div className={estilosCampo.campo}>
+            <label className={estilosCampo.etiqueta} htmlFor="nombre">
+              Nombre
             </label>
             <input
-              className={styles.input}
+              className={estilosCampo.control}
               id="nombre"
               name="nombre"
               type="text"
@@ -186,17 +177,13 @@ export default function FormularioReserva({
               aria-invalid={!!e.nombre}
             />
             <Error campo="nombre" />
-            <p className={styles.hint}>
-              Para qué es la reserva: así quien llegue después sabe qué
-              pasa en esa sala.
-            </p>
           </div>
 
           {/* --- Cuánta gente viene --- */}
           <div className={styles.row}>
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="participantes">
-                Participantes <span aria-hidden="true">*</span>
+            <div className={estilosCampo.campo}>
+              <label className={estilosCampo.etiqueta} htmlFor="participantes">
+                Participantes
               </label>
               {/*
                 `type="number"` con `min`/`max` ayuda a escribirlo bien,
@@ -204,7 +191,7 @@ export default function FormularioReserva({
                 servidor: el navegador se puede saltar con la consola.
               */}
               <input
-                className={styles.input}
+                className={estilosCampo.control}
                 id="participantes"
                 name="participantes"
                 type="number"
@@ -217,10 +204,6 @@ export default function FormularioReserva({
                 aria-invalid={!!e.participantes}
               />
               <Error campo="participantes" />
-              <p className={styles.hint}>
-                Cuántos vais a ser. Es solo informativo: no cambia qué
-                espacio queda reservado.
-              </p>
             </div>
           </div>
         </fieldset>
@@ -230,9 +213,9 @@ export default function FormularioReserva({
           <legend className={styles.legend}>Cuándo y dónde</legend>
 
           <div className={styles.row}>
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="dia">
-                Día <span aria-hidden="true">*</span>
+            <div className={estilosCampo.campo}>
+              <label className={estilosCampo.etiqueta} htmlFor="dia">
+                Día
               </label>
               {/*
                 `defaultValue` y no `value`: es un campo no controlado.
@@ -240,7 +223,7 @@ export default function FormularioReserva({
                 usuario no podría escribir en él.
               */}
               <input
-                className={styles.input}
+                className={estilosCampo.control}
                 id="dia"
                 name="dia"
                 type="date"
@@ -250,41 +233,39 @@ export default function FormularioReserva({
               <Error campo="dia" />
             </div>
 
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="sala">
-                Espacio <span aria-hidden="true">*</span>
+            <div className={estilosCampo.campo}>
+              <label className={estilosCampo.etiqueta} htmlFor="sala">
+                Espacio
               </label>
-              <select
-                className={styles.select}
-                id="sala"
-                name="sala"
-                defaultValue={v.sala ?? ""}
-                aria-invalid={!!e.sala}
-              >
-                <option value="" disabled>
-                  -- Selecciona una opción --
-                </option>
-                {SALAS.map((s) => (
-                  <option key={s.valor} value={s.valor}>
-                    {s.etiqueta}
+              <span className={estilosCampo.lista}>
+                <select
+                  className={estilosCampo.control}
+                  id="sala"
+                  name="sala"
+                  defaultValue={v.sala ?? ""}
+                  aria-invalid={!!e.sala}
+                >
+                  <option value="" disabled>
+                    Elige una opción
                   </option>
-                ))}
-              </select>
+                  {SALAS.map((s) => (
+                    <option key={s.valor} value={s.valor}>
+                      {s.etiqueta}
+                    </option>
+                  ))}
+                </select>
+              </span>
               <Error campo="sala" />
-              <p className={styles.hint}>
-                Si reservas la sala grande completa, sus mesas quedan
-                ocupadas; la sala pequeña sigue siendo libre (y al revés).
-              </p>
             </div>
           </div>
 
           <div className={styles.row}>
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="inicio">
-                Hora de inicio <span aria-hidden="true">*</span>
+            <div className={estilosCampo.campo}>
+              <label className={estilosCampo.etiqueta} htmlFor="inicio">
+                Hora de inicio
               </label>
               <input
-                className={styles.input}
+                className={estilosCampo.control}
                 id="inicio"
                 name="inicio"
                 type="time"
@@ -294,12 +275,12 @@ export default function FormularioReserva({
               <Error campo="inicio" />
             </div>
 
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="fin">
-                Hora de fin <span aria-hidden="true">*</span>
+            <div className={estilosCampo.campo}>
+              <label className={estilosCampo.etiqueta} htmlFor="fin">
+                Hora de fin
               </label>
               <input
-                className={styles.input}
+                className={estilosCampo.control}
                 id="fin"
                 name="fin"
                 type="time"
@@ -307,17 +288,13 @@ export default function FormularioReserva({
                 aria-invalid={!!e.fin}
               />
               <Error campo="fin" />
-              <p className={styles.hint}>
-                Una reserva que acaba a las 15:00 y otra que empieza a las
-                15:00 no se pisan.
-              </p>
             </div>
           </div>
         </fieldset>
 
         <button
           type="submit"
-          className={styles.submit}
+          className={claseBoton("principal", { ancho: true })}
           disabled={pending}
           aria-busy={pending}
         >
@@ -330,18 +307,16 @@ export default function FormularioReserva({
               : "Reservar"}
         </button>
 
-        <p className={styles.note}>
-          {modoEdicion
-            ? "Si al cambiar el horario choca con otra reserva, te lo avisaremos sin guardar nada."
-            : "Si el hueco está ocupado por otra reserva (en este espacio o en uno que lo incluya), te lo avisaremos sin guardar nada."}
-        </p>
-
         {modoEdicion && (
-          <p className={styles.note}>
-            <a href="/socios/reservas" className={styles.enlace}>
-              ← Volver al listado sin cambiar nada
+          <div className={styles.volver}>
+            <a
+              href="/socios/reservas"
+              className={claseBoton("secundario", { ancho: true })}
+            >
+              <Flecha atras />
+              Volver sin guardar
             </a>
-          </p>
+          </div>
         )}
       </form>
     </section>

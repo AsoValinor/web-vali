@@ -5,9 +5,7 @@
 //
 // Vive en un módulo normal (sin "use server") porque es puro dato: las
 // constantes no pueden ir en un fichero de server actions, y así cada
-// página no se inventa su propia copia de los colores (que es la forma
-// clásica de que dos listados acaben pintando el mismo tipo de dos
-// maneras distintas).
+// página no se inventa su propia copia de las etiquetas.
 
 import { TIPOS_ACTIVIDAD } from "@/lib/validaciones";
 
@@ -16,19 +14,6 @@ import { TIPOS_ACTIVIDAD } from "@/lib/validaciones";
 export const ETIQUETAS_TIPO: Record<string, string> = Object.fromEntries(
   TIPOS_ACTIVIDAD.map((t) => [t.valor, t.etiqueta])
 );
-
-// Colores por tipo, para que el listado se lea de un vistazo.
-// Tiene las MISMAS claves que TIPOS_ACTIVIDAD (los 7 tipos del
-// desplegable); si añades uno nuevo, píntale aquí su color.
-export const COLOR_TIPO: Record<string, string> = {
-  JUEGOS_MESA: "#2e9e5a",
-  WARGAME: "#e05252",
-  ROL: "#b06ff2",
-  TALLER: "#f0b232",
-  LIMPIEZA: "#4bb3d6",
-  REUNION: "#5865f2",
-  OTROS: "#9a9aad",
-};
 
 /** "12 de octubre de 2026" — la fecha de la actividad, en castellano. */
 export function fechaLegible(fecha: Date): string {

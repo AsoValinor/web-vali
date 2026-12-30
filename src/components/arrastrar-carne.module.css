@@ -1,0 +1,29 @@
+/* Carné que se arrastra para cambiar de página (ArrastrarCarne.tsx). */
+.caja {
+  /* No ocupa sitio: el carné y lo que tiene debajo se colocan como si no
+     estuviera. Solo les pasa --arrastre, los píxeles que se ha movido. */
+  display: contents;
+  --arrastre: 0;
+}
+.caja > * { translate: 0 calc(var(--arrastre) * 1px); }
+/* Lo de debajo se va apagando. max(): cuenta igual hacia arriba y hacia abajo. */
+.caja > :not(.asa) {
+  opacity: calc(1 - max(var(--arrastre), -1 * var(--arrastre)) / 180);
+}
+/* Si no se ha arrastrado bastante, vuelve a su sitio. Mientras se arrastra, sin
+   transición: tiene que ir pegado al dedo. */
+.caja:not([data-arrastrando]) > * {
+  transition:
+    translate 0.35s cubic-bezier(0.2, 0.9, 0.25, 1),
+    opacity 0.35s ease;
+}
+
+.asa {
+  cursor: grab;
+  user-select: none;
+  /* El gesto vertical sobre el carné es nuestro: ni desplaza la página ni la
+     recarga. Ampliar con dos dedos sigue funcionando. */
+  touch-action: pan-x pinch-zoom;
+}
+.pulsable { cursor: pointer; }
+.caja[data-arrastrando] .asa { cursor: grabbing; }

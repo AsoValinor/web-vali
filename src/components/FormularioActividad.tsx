@@ -13,6 +13,10 @@ import { guardarActividad } from "@/lib/actions-actividades";
 import type { EstadoActividad } from "@/lib/actions-actividades";
 import { TIPOS_ACTIVIDAD } from "@/lib/validaciones";
 import type { SocioDiscord } from "@/lib/discord";
+import { claseBoton } from "@/components/boton";
+import { claseEnlace } from "@/components/enlace";
+import MasInfo from "@/components/MasInfo";
+import estilosCampo from "./campo.module.css";
 import styles from "./formulario-actividad.module.css";
 
 // Estado con el que empieza el formulario: sin errores, sin enviar.
@@ -65,7 +69,6 @@ export default function FormularioActividad({
     return (
       <section className={styles.wrapper} aria-live="polite">
         <div className={styles.success}>
-          <span className={styles.successIcon}>✅</span>
           <h2 className={styles.successTitle}>Actividad registrada</h2>
           <p className={styles.successText}>{state.mensaje}</p>
         </div>
@@ -80,7 +83,7 @@ export default function FormularioActividad({
   /** Pinta el mensaje de error de un campo, si tiene. */
   const Error = ({ campo }: { campo: string }) =>
     e[campo] ? (
-      <p className={styles.error} role="alert">
+      <p className={estilosCampo.error} role="alert">
         {e[campo]}
       </p>
     ) : null;
@@ -92,18 +95,19 @@ export default function FormularioActividad({
   return (
     <section className={styles.wrapper}>
       <div className={styles.header}>
-        <h2 className={styles.title}>📅 Registrar actividad</h2>
-        <p className={styles.subtitle}>
-          Apunta lo que ha hecho la asociación. Quien la rellena queda como{" "}
-          <strong>responsable</strong> automáticamente.
-          {discordNombre && (
-            <>
-              {" "}
-              En este caso,{" "}
-              <strong className={styles.discordName}>{discordNombre}</strong>.
-            </>
-          )}
-        </p>
+        <h2 className={styles.title}>Registrar actividad</h2>
+        <MasInfo>
+          <li>
+            Quedas como responsable
+            {discordNombre && ` (${discordNombre})`} de la actividad.
+          </li>
+          <li>El día es cuando ocurrió: puedes registrar una actividad pasada.</li>
+          <li>
+            En la lista solo aparecen quienes tienen el rol Socio en Discord. Se
+            actualiza cada 5 minutos.
+          </li>
+          <li>Los DNI/NIE también se pueden separar con comas, y la letra puede ir en minúscula.</li>
+        </MasInfo>
       </div>
 
       {/* `action` apunta a la server action; no usamos onSubmit */}
@@ -116,7 +120,7 @@ export default function FormularioActividad({
             {state.enlace && (
               <>
                 {" "}
-                <Link className={styles.formErrorLink} href={state.enlace.href}>
+                <Link className={claseEnlace} href={state.enlace.href}>
                   {state.enlace.texto}
                 </Link>
               </>
@@ -128,12 +132,12 @@ export default function FormularioActividad({
         <fieldset className={styles.fieldset}>
           <legend className={styles.legend}>Datos de la actividad</legend>
 
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="nombre">
-              Nombre de la actividad <span aria-hidden="true">*</span>
+          <div className={estilosCampo.campo}>
+            <label className={estilosCampo.etiqueta} htmlFor="nombre">
+              Nombre de la actividad
             </label>
             <input
-              className={styles.input}
+              className={estilosCampo.control}
               id="nombre"
               name="nombre"
               type="text"
@@ -145,32 +149,34 @@ export default function FormularioActividad({
           </div>
 
           <div className={styles.row}>
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="tipo">
-                Tipo de actividad <span aria-hidden="true">*</span>
+            <div className={estilosCampo.campo}>
+              <label className={estilosCampo.etiqueta} htmlFor="tipo">
+                Tipo de actividad
               </label>
-              <select
-                className={styles.select}
-                id="tipo"
-                name="tipo"
-                defaultValue={v.tipo ?? ""}
-                aria-invalid={!!e.tipo}
-              >
-                <option value="" disabled>
-                  -- Selecciona una opción --
-                </option>
-                {TIPOS_ACTIVIDAD.map((t) => (
-                  <option key={t.valor} value={t.valor}>
-                    {t.etiqueta}
+              <span className={estilosCampo.lista}>
+                <select
+                  className={estilosCampo.control}
+                  id="tipo"
+                  name="tipo"
+                  defaultValue={v.tipo ?? ""}
+                  aria-invalid={!!e.tipo}
+                >
+                  <option value="" disabled>
+                    Elige una opción
                   </option>
-                ))}
-              </select>
+                  {TIPOS_ACTIVIDAD.map((t) => (
+                    <option key={t.valor} value={t.valor}>
+                      {t.etiqueta}
+                    </option>
+                  ))}
+                </select>
+              </span>
               <Error campo="tipo" />
             </div>
 
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="fecha">
-                Día de la actividad <span aria-hidden="true">*</span>
+            <div className={estilosCampo.campo}>
+              <label className={estilosCampo.etiqueta} htmlFor="fecha">
+                Día de la actividad
               </label>
               {/*
                 `defaultValue` y no `value`: es un campo no controlado.
@@ -178,7 +184,7 @@ export default function FormularioActividad({
                 usuario no podría escribir en él.
               */}
               <input
-                className={styles.input}
+                className={estilosCampo.control}
                 id="fecha"
                 name="fecha"
                 type="date"
@@ -186,10 +192,6 @@ export default function FormularioActividad({
                 aria-invalid={!!e.fecha}
               />
               <Error campo="fecha" />
-              <p className={styles.hint}>
-                El día en que ocurrió, no el de hoy: puedes registrar una
-                actividad de hace una semana.
-              </p>
             </div>
           </div>
         </fieldset>
@@ -197,7 +199,7 @@ export default function FormularioActividad({
         {/* --- Participantes --- */}
         <fieldset className={styles.fieldset}>
           <legend className={styles.legend}>
-            Socios participantes <span aria-hidden="true">*</span>
+            Socios participantes
           </legend>
 
           {/*
@@ -218,7 +220,7 @@ export default function FormularioActividad({
               </p>
             ) : (
               socios.map((s) => (
-                <label key={s.discordId} className={styles.opcion}>
+                <label key={s.discordId} className={estilosCampo.casilla}>
                   <input
                     type="checkbox"
                     name="participantes"
@@ -239,11 +241,6 @@ export default function FormularioActividad({
             )}
           </div>
           <Error campo="participantes" />
-
-          <p className={styles.hint}>
-            Solo aparecen los miembros con el rol <strong>Socio</strong> del
-            servidor de Discord. La lista se actualiza cada 5 minutos.
-          </p>
         </fieldset>
 
         {/* --- Invitados (no socios) --- */}
@@ -259,12 +256,12 @@ export default function FormularioActividad({
         <fieldset className={styles.fieldset}>
           <legend className={styles.legend}>Invitados (no socios)</legend>
 
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="invitados">
-              DNI/NIE de los invitados
+          <div className={estilosCampo.campo}>
+            <label className={estilosCampo.etiqueta} htmlFor="invitados">
+              DNI/NIE de los invitados<span className={estilosCampo.opcional}> (opcional)</span>
             </label>
             <textarea
-              className={styles.textarea}
+              className={estilosCampo.control}
               id="invitados"
               name="invitados"
               rows={3}
@@ -275,26 +272,18 @@ export default function FormularioActividad({
               aria-invalid={!!e.invitados}
             />
             <Error campo="invitados" />
-            <p className={styles.hint}>
-              Uno por línea (también sirven comas). Cada invitado tiene que
-              estar dado de alta antes: si alguno no lo está, te llevaremos
-              a la sección de invitados. La letra puede ir en minúscula.
-            </p>
+            <p className={styles.hint}>Uno por línea. Tienen que estar dados de alta.</p>
           </div>
         </fieldset>
 
         <button
           type="submit"
-          className={styles.submit}
+          className={claseBoton("principal", { ancho: true })}
           disabled={pending}
           aria-busy={pending}
         >
           {pending ? "Guardando…" : "Guardar actividad"}
         </button>
-
-        <p className={styles.note}>
-          Esta actividad quedará registrada a tu nombre como responsable.
-        </p>
       </form>
     </section>
   );

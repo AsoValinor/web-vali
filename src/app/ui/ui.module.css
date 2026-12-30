@@ -1,0 +1,118 @@
+/* Estilos SOLO del marco de /ui (índice, rejillas y etiquetas). Neutros a
+   propósito: lo que se valida es lo que hay dentro de cada .lienzo. */
+
+.pagina {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 2.5rem;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 6rem;
+}
+
+.indice {
+  position: sticky;
+  top: 2rem;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: var(--text-sm);
+}
+.indice a { padding: 0.35rem 0; color: var(--ui-text-muted); }
+.indice a:hover { color: var(--ui-text); }
+
+.titulo { font-size: var(--text-2xl); color: var(--ui-text); }
+.entradilla {
+  margin-top: 0.5rem;
+  max-width: 65ch;
+  font-size: var(--text-base);
+  color: var(--ui-text-muted);
+}
+
+.seccion { margin-top: 3.5rem; scroll-margin-top: 1rem; }
+.seccion > h2 { margin-bottom: 1rem; font-size: var(--text-lg); color: var(--ui-text); }
+
+.muestra {
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+}
+.muestraCabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--ui-border);
+  font-size: var(--text-sm);
+}
+.muestraTitulo { font-size: var(--text-sm); color: var(--ui-text); }
+.origen { color: var(--ui-text-muted); overflow-wrap: anywhere; }
+.sinUso {
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: 4px;
+  color: var(--ui-text);
+}
+.aviso { margin-left: auto; color: var(--ui-text); }
+.lienzo { padding: 1.5rem; overflow-x: auto; }
+
+.fila { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.variante { width: 6.5rem; }
+.pila { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+
+.campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); align-items: start; gap: 1.25rem 1rem; }
+
+.modos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+}
+.modo { padding: 1.5rem; background: var(--ui-bg); color: var(--ui-text); }
+.modo h4 { margin: 1.5rem 0 0.75rem; font-size: var(--text-sm); }
+.modo h4:first-of-type { margin-top: 1rem; }
+.color {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 0.75rem;
+  margin-bottom: 0.6rem;
+  font-size: var(--text-sm);
+}
+.color > span {
+  height: 40px;
+  border: 1px solid var(--ui-border);
+  border-radius: 4px;
+}
+.color small { display: block; font-size: var(--text-sm); color: var(--ui-text-muted); }
+
+.tema { margin-bottom: 1rem; }
+.tema select {
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.35rem;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: 4px;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: inherit;
+}
+
+.selector { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.selectorBtn {
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--ui-border);
+  border-radius: 4px;
+  background: none;
+  color: var(--ui-text-muted);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.selectorBtn:hover { color: var(--ui-text); }
+.selectorBtn[aria-pressed="true"] { border-color: var(--ui-text); color: var(--ui-text); }
+
+@media (max-width: 800px) {
+  .pagina { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding: 1.25rem 1rem 4rem; }
+  .indice { position: static; flex-flow: row wrap; gap: 0 1rem; }
+  .lienzo { padding: 1rem; }
+}

@@ -1,5 +1,5 @@
 /* Estilos del formulario de registro de actividades.
-   Misma paleta que formulario-socio: fondo oscuro, dorado y blurple.
+   Colores: la paleta de globals.css.
    Las clases base (wrapper, form, fieldset, input...) se reutilizan tal
    cual; aquí solo se añaden las propias de esta sección: la lista de
    socios con casillas y el texto de ayuda. */
@@ -9,44 +9,28 @@
 .wrapper {
   max-width: 760px;
   width: 100%;
-  margin: 0 auto 3rem;
+  margin: 0 auto;
   text-align: left;
 }
 
 /* Cabecera: título + subtítulo que explica qué se registra y quién
    lo está registrando (nombre de Discord). */
 .header {
-  margin-bottom: 1.5rem;
+  margin-bottom: 0;
 }
 
 .title {
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: #fff;
-  margin-bottom: 0.5rem;
-}
-
-.subtitle {
-  color: #9a9aad;
-  line-height: 1.6;
-  font-size: 0.95rem;
-}
-
-/* El nombre de Discord en blurple: identifica al socio que registra
-   la actividad sin competir con el subtítulo. */
-.discordName {
-  color: #5865f2;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--ui-text);
+  margin-bottom: var(--space-sm);
 }
 
 /* --- Formulario ------------------------------------------------------- */
 
-/* Tarjeta translúcida sobre el fondo oscuro: el formulario se percibe
-   como un panel aparte sin perder la continuidad de la página. */
+/* Sin caja: los campos van directamente sobre la página, a todo el ancho. */
 .form {
-  background: #ffffff08;
-  border: 1px solid #ffffff12;
-  border-radius: 16px;
-  padding: 2rem;
+  margin-top: var(--space-lg);
 }
 
 /* Sin borde propio: la jerarquía entre bloques la marca la leyenda,
@@ -54,19 +38,17 @@
 .fieldset {
   border: none;
   padding: 0;
-  margin: 0 0 1.75rem;
+  margin: 0 0 var(--space-xl);
 }
 
-/* Título de bloque en dorado y versalitas: el dorado agrupa, el
-   blurple (foco/botón) señala dónde se actúa. */
+/* Título de bloque. Va en color de texto: el de marca se
+   reserva para lo que se puede pulsar. */
 .legend {
-  font-size: 0.8rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #f0b232;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--ui-text);
   padding: 0;
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-md);
 }
 
 /* Dos columnas para los campos cortos (tipo + fecha): acorta el
@@ -74,16 +56,9 @@
 .row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-
-/* Campo: etiqueta pegada a su control para que la relación sea
-   evidente aunque se lea la página de un vistazo. */
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
+  align-items: start;
+  gap: var(--space-lg) var(--space-md);
+  margin-bottom: var(--space-lg);
 }
 
 /* La última fila de un fieldset cierra sin margen sobrante. */
@@ -91,67 +66,10 @@
   margin-bottom: 0;
 }
 
-/* Etiqueta en gris claro: pesa menos que el valor que se escribe, pero
-   sigue siendo legible sobre el fondo oscuro. */
-.label {
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: #c9c9d6;
-}
-
-/* Base compartida de los controles: fondo casi negro (el de la
-   página) para que el campo parezca un hueco, no una pastilla. */
-.input,
-.select,
-.textarea {
-  background: #0d0d14;
-  border: 1px solid #ffffff26;
-  border-radius: 8px;
-  color: #e6e6ef;
-  font-size: 0.95rem;
-  font-family: inherit;
-  padding: 0.65rem 0.8rem;
-  transition: border-color 0.15s ease;
-}
-
-/* Foco en blurple: sustituye el anillo por defecto del navegador por
-   una señal de color coherente con la paleta (accesibilidad sin romper
-   la estética). */
-.input:focus,
-.select:focus,
-.textarea:focus {
-  outline: none;
-  border-color: #5865f2;
-}
-
-/* Marca en rojo los campos con error. */
-.input[aria-invalid="true"],
-.select[aria-invalid="true"],
-.textarea[aria-invalid="true"] {
-  border-color: #e05252;
-}
-
-/* Cuadro de texto de los DNI/NIE de invitados: varias líneas y el
-   monoespaciado ayuda a leer los números en columna. */
-.textarea {
-  resize: vertical;
-  min-height: 4.5rem;
-  line-height: 1.6;
+/* Los DNI/NIE se leen mejor en columna. */
+.form [name="invitados"] {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   text-transform: uppercase;
-}
-
-/* El desplegable "Tipo de actividad" es clicable como un botón. */
-.select {
-  cursor: pointer;
-}
-
-/* Error de un campo: va justo debajo del campo, en el mismo rojo del
-   borde invalidado para que la relación se vea sin señalar. */
-.error {
-  color: #ff8080;
-  font-size: 0.82rem;
-  margin: 0;
 }
 
 /* Error global (lo devuelve la server action cuando el fallo no es de
@@ -159,40 +77,27 @@
    formulario y `role="alert"` en el JSX para que lo lea el lector de
    pantalla. */
 .formError {
-  background: #e052521f;
-  border: 1px solid #e0525259;
-  color: #ffb3b3;
-  border-radius: 8px;
-  padding: 0.8rem 1rem;
-  font-size: 0.9rem;
-  margin: 0 0 1.5rem;
-  line-height: 1.5;
-}
-
-/* Enlace dentro del aviso general (p. ej. "ir a dar de alta al invitado"). */
-.formErrorLink {
-  color: #5865f2;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.formErrorLink:hover {
-  color: #7c86f5;
+  background: var(--status-danger-soft);
+  border: 1px solid var(--status-danger);
+  color: var(--status-danger);
+  border-radius: var(--radius-button);
+  padding: var(--space-md) var(--space-md);
+  font-size: var(--text-sm);
+  margin: 0 0 var(--space-lg);
 }
 
 /* Texto pequeño bajo un campo: explica sin estorbar. */
 .hint {
-  font-size: 0.8rem;
-  color: #6b6b80;
-  line-height: 1.5;
-  margin: 0.25rem 0 0;
+  font-size: var(--text-sm);
+  color: var(--ui-text-muted);
+  margin: var(--space-xs) 0 0;
 }
 
 .hint code {
-  background: #ffffff12;
+  background: var(--ui-surface-alt);
   padding: 0.05rem 0.3rem;
   border-radius: 4px;
-  font-size: 0.78rem;
+  font-size: var(--text-sm);
 }
 
 /* --- Lista de socios participantes ------------------------------------ */
@@ -200,12 +105,8 @@
 .listaSocios {
   /* Columnas según que quepa: en pantallas anchas 3, en móvil 1. */
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 0.5rem;
-  background: #0d0d14;
-  border: 1px solid #ffffff26;
-  border-radius: 10px;
-  padding: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: var(--space-sm);
   max-height: 320px;
   /* Si hay muchos socios, la lista rueda en vez de alargar la página. */
   overflow-y: auto;
@@ -215,54 +116,21 @@
    rejilla para no dejar huecos al lado. */
 .listaVacia {
   grid-column: 1 / -1;
-  color: #ff8080;
-  font-size: 0.88rem;
-  line-height: 1.6;
+  color: var(--status-danger);
+  font-size: var(--text-sm);
   margin: 0;
 }
 
 .listaVacia code {
-  background: #ffffff12;
+  background: var(--ui-surface-alt);
   padding: 0.05rem 0.3rem;
   border-radius: 4px;
 }
 
-/* Cada socio: casilla + nombre visible + @usuario. */
-.opcion {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.5rem 0.6rem;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-
-/* Al pasar el ratón, o cuando la casilla está marcada. */
-.opcion:hover {
-  background: #ffffff0d;
-}
-
-/* Fila entera teñida de blurple cuando su casilla está marcada: así
-   se ve de un vistazo a quién se le ha apuntado, sin mirar cada casilla. */
-.opcion:has(input:checked) {
-  background: #5865f226;
-}
-
-/* La casilla pinta en blurple (accent-color) para que el "marcado"
-   guarde el mismo color que el resto de estados activos del formulario. */
-.opcion input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  accent-color: #5865f2;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
 .opcionNombre {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: #e6e6ef;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--ui-text);
   /* Si el nombre es largo, que no rompa la columna. */
   overflow: hidden;
   text-overflow: ellipsis;
@@ -271,8 +139,8 @@
 
 /* El @ es secundario y solo sirve para desambiguar. */
 .opcionUsuario {
-  font-size: 0.78rem;
-  color: #6b6b80;
+  font-size: var(--text-sm);
+  color: var(--ui-text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -281,90 +149,28 @@
 
 /* --- Botón ------------------------------------------------------------ */
 
-/* Única acción del formulario: a todo el ancho para que no haya duda
-   de dónde pulsar tras repasar los datos. */
-.submit {
-  width: 100%;
-  background: #5865f2;
-  color: #fff;
-  font-weight: 700;
-  font-size: 1rem;
-  padding: 0.85rem;
-  border: none;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-
-/* Hover: se oscurece un punto. `:not(:disabled)` para que el efecto
-   desaparezca mientras la petición está en vuelo. */
-.submit:hover:not(:disabled) {
-  background: #4752c4;
-}
-
-/* Deshabilitado mientras `useActionState` manda la acción: evita el
-   doble clic y la actividad registrada dos veces. */
-.submit:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-/* Nota discreta bajo el botón: expectativa de qué pasará ahora
-   (la junta lo revisará), sin competir con la acción. */
-.note {
-  font-size: 0.8rem;
-  color: #6b6b80;
-  text-align: center;
-  margin: 1rem 0 0;
-}
-
 /* --- Confirmación ------------------------------------------------------ */
 
 /* Éxito: el formulario se sustituye por este panel verde centrado;
    mismo ancho que la tarjeta para que no salte el layout. */
 .success {
-  background: #2e9e5a1f;
-  border: 1px solid #2e9e5a59;
-  border-radius: 16px;
-  padding: 2.5rem;
+  background: var(--status-success-soft);
+  border: 1px solid var(--status-success);
+  border-radius: var(--radius-card);
+  padding: var(--space-xl) var(--space-page);
   text-align: center;
 }
 
-.successIcon {
-  font-size: 2.75rem;
-  display: block;
-  margin-bottom: 1rem;
-}
-
 .successTitle {
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: #fff;
-  margin-bottom: 0.75rem;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--ui-text);
+  margin-bottom: var(--space-sm);
 }
 
 .successText {
-  color: #c9c9d6;
-  line-height: 1.6;
+  color: var(--ui-text);
   margin: 0;
-}
-
-/* Enlace-botón bajo la confirmación: vuelve al listado (donde ya se ve
-   la actividad recién creada con sus primeros apuntes). */
-.successLink {
-  display: inline-block;
-  margin-top: 1.5rem;
-  background: #5865f2;
-  color: #fff;
-  font-weight: 700;
-  font-size: 0.95rem;
-  padding: 0.7rem 1.4rem;
-  border-radius: 10px;
-  text-decoration: none;
-  transition: background 0.15s ease;
-}
-.successLink:hover {
-  background: #4752c4;
 }
 
 /* --- Móvil ------------------------------------------------------------ */
@@ -375,13 +181,8 @@
   .row {
     grid-template-columns: 1fr;
   }
+}
 
-  .form {
-    padding: 1.25rem;
-  }
-
-  .listaSocios {
-    grid-template-columns: 1fr;
-    padding: 0.75rem;
-  }
+.successAcciones {
+  margin-top: var(--space-lg);
 }

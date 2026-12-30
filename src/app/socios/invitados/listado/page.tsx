@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import Cabecera from "@/components/Cabecera";
 import styles from "../invitados.module.css";
 
 /**
@@ -18,9 +18,7 @@ import styles from "../invitados.module.css";
 
 export default async function ListadoInvitadosPage() {
   const session = await auth();
-  const user = session?.user as
-    | { name?: string; isSocio?: boolean; esJunta?: boolean }
-    | undefined;
+  const user = session?.user;
 
   // Sin sesión -> que inicie desde la home.
   if (!user) {
@@ -47,24 +45,11 @@ export default async function ListadoInvitadosPage() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <div className={styles.logo}>
-          Asociación<span> VALINOR </span>Elkartea
-        </div>
-        <nav className={styles.nav}>
-          <Link href="/socios" className={styles.navLink}>
-            Zona de socios
-          </Link>
-          <Link href="/socios/invitados" className={styles.navLink}>
-            + Dar de alta
-          </Link>
-          <span className={styles.user}>{user.name}</span>
-        </nav>
-      </header>
+      <Cabecera href="/socios/invitados" a="invitados" user={user} />
 
       <main className={styles.content}>
         <div className={styles.intro}>
-          <h1 className={styles.title}>📋 Censo de invitados</h1>
+          <h1 className={styles.title}>Censo de invitados</h1>
           <p className={styles.subtitle}>
             Todas las personas no socias dadas de alta. Solo se muestran el
             DNI/NIE y el nombre: son los datos necesarios para identificar a

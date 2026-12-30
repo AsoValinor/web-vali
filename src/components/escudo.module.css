@@ -1,0 +1,7 @@
+/* El dibujo es una máscara: se pinta con el color del texto (Escudo.tsx). */
+.escudo {
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  background: currentColor;
+  mask: url("./escudo.png") center / contain no-repeat;
+}

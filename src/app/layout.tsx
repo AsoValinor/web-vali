@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
 /* ============================================================
@@ -22,6 +23,10 @@ import "./globals.css";
    muestran lo mismo.
    ============================================================ */
 
+// Next.js descarga Inter al compilar y la sirve desde nuestro dominio: el
+// navegador del visitante no pide nada a Google.
+const inter = Inter({ subsets: ["latin"] });
+
 export const metadata: Metadata = {
   title: "Asociación Valinor Elkartea",
   description: "Todo Valinor, en un solo lugar",
@@ -35,7 +40,7 @@ export default function RootLayout({
   return (
     // `lang="es"`: los lectores de pantalla pronuncian bien el
     // castellano y el navegador sugiere la traducción.
-    <html lang="es">
+    <html lang="es" className={inter.className}>
       <body>{children}</body>
     </html>
   );

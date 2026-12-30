@@ -9,52 +9,8 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: #0d0d14;
-  color: #e6e6ef;
-}
-
-/* --- Cabecera (misma que en /socios/admisiones) ------------------------ */
-
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1rem 2rem;
-  border-bottom: 1px solid #ffffff12;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
-.logo {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: #fff;
-}
-.logo span {
-  color: #5865f2;
-}
-
-.nav {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.navLink {
-  color: #9a9aad;
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-.navLink:hover {
-  color: #e6e6ef;
-}
-
-.user {
-  color: #c9c9d6;
-  font-size: 0.9rem;
+  background: var(--ui-bg);
+  color: var(--ui-text);
 }
 
 /* --- Contenido ---------------------------------------------------------- */
@@ -64,32 +20,30 @@
   width: 100%;
   max-width: 860px;
   margin: 0 auto;
-  padding: 2.5rem 1.5rem;
+  padding: var(--space-lg) var(--space-page) var(--space-xl);
 }
 
 .intro {
-  margin-bottom: 2rem;
+  margin-bottom: var(--space-lg);
 }
 
 .title {
-  font-size: 2rem;
-  font-weight: 800;
-  color: #fff;
-  margin-bottom: 0.75rem;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--ui-text);
+  margin-bottom: var(--space-sm);
 }
 
 .subtitle {
-  color: #9a9aad;
-  line-height: 1.65;
+  color: var(--ui-text-muted);
   margin: 0;
 }
 
 .footer {
   text-align: center;
-  padding: 2rem;
-  font-size: 0.85rem;
-  color: #6b6b80;
-  border-top: 1px solid #ffffff12;
+  padding: var(--space-lg);
+  font-size: var(--text-sm);
+  color: var(--ui-text-muted);
 }
 
 /* --- Filtros ------------------------------------------------------------
@@ -99,103 +53,44 @@
 .filtros {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 1rem;
+  gap: var(--space-md);
   align-items: end;
-  background: #ffffff08;
-  border: 1px solid #ffffff12;
-  border-radius: 14px;
-  padding: 1.25rem;
-  margin-bottom: 1.5rem;
-}
-
-.filtroCampo {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.filtroLabel {
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #6b6b80;
-}
-
-.filtroInput {
-  background: #0d0d14;
-  border: 1px solid #ffffff26;
-  border-radius: 8px;
-  color: #e6e6ef;
-  font-size: 0.92rem;
-  font-family: inherit;
-  padding: 0.55rem 0.7rem;
-}
-.filtroInput:focus {
-  outline: none;
-  border-color: #5865f2;
+  margin-bottom: var(--space-lg);
 }
 
 .filtroAcciones {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--space-sm);
 }
-
-.btnFiltrar {
-  background: #5865f2;
-  color: #fff;
-  font-weight: 600;
-  font-size: 0.9rem;
-  padding: 0.55rem 1.1rem;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-}
-.btnFiltrar:hover {
-  background: #4752c4;
-}
-
-.btnLimpiar {
-  background: transparent;
-  border: 1px solid #ffffff26;
-  color: #9a9aad;
-  font-size: 0.9rem;
-  padding: 0.55rem 1rem;
-  border-radius: 8px;
-  text-decoration: none;
-}
-.btnLimpiar:hover {
-  border-color: #ffffff40;
-  color: #e6e6ef;
-}
+/* Misma altura que los campos de al lado. */
+.filtroAcciones > * { min-height: 3rem; }
 
 /* --- Contador y vacío --------------------------------------------------- */
 
 /* Título del bloque de listado (sección de abiertas: separa el
    formulario de crear de las actividades ya publicadas). */
 .listaTitulo {
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: #fff;
-  margin: 2.5rem 0 0.75rem;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--ui-text);
+  margin: var(--space-xl) 0 var(--space-sm);
 }
 
 .contador {
-  font-size: 0.85rem;
-  color: #6b6b80;
-  margin: 0 0 1rem;
+  font-size: var(--text-sm);
+  color: var(--ui-text-muted);
+  margin: 0 0 var(--space-md);
 }
 
 .vacio {
-  color: #6b6b80;
-  font-size: 0.92rem;
-  background: #ffffff08;
-  border: 1px dashed #ffffff26;
-  border-radius: 12px;
-  padding: 2rem;
+  color: var(--ui-text-muted);
+  font-size: var(--text-base);
+  background: var(--ui-surface);
+  border: 1px dashed var(--ui-border-strong);
+  border-radius: var(--radius-button);
+  padding: var(--space-lg);
   text-align: center;
   margin: 0;
-  line-height: 1.6;
 }
 
 /* --- Lista de actividades ------------------------------------------------ */
@@ -206,141 +101,73 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--space-md);
 }
 
 .tarjeta {
-  background: #ffffff08;
-  border: 1px solid #ffffff12;
-  border-radius: 14px;
-  padding: 1.25rem 1.4rem;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-page);
 }
 
 .tarjetaCabecera {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 1rem;
+  gap: var(--space-md);
   flex-wrap: wrap;
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-md);
 }
 
 .tarjetaNombre {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: #fff;
-  margin: 0 0 0.3rem;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--ui-text);
+  margin: 0 0 var(--space-xs);
 }
 
 .tarjetaFecha {
-  font-size: 0.85rem;
-  color: #9a9aad;
+  font-size: var(--text-sm);
+  color: var(--ui-text-muted);
   margin: 0;
 }
 .tarjetaFecha strong {
-  color: #c9c9d6;
-}
-
-/* Pastilla del tipo: el color lo inyecta `style` desde el componente,
-   porque cada tipo tiene el suyo. */
-.pastilla {
-  font-size: 0.78rem;
-  font-weight: 700;
-  border: 1px solid;
-  border-radius: 999px;
-  padding: 0.25rem 0.75rem;
-  white-space: nowrap;
-  flex-shrink: 0;
+  color: var(--ui-text);
 }
 
 /* Descripción de la actividad (sección de abiertas): el texto que lee
    el socio ANTES de apuntarse, así que va antes que cualquier contador. */
 .descripcion {
-  color: #c9c9d6;
-  font-size: 0.92rem;
-  line-height: 1.65;
-  margin: 0 0 1rem;
+  color: var(--ui-text);
+  font-size: var(--text-base);
+  margin: 0 0 var(--space-md);
   white-space: pre-line;
 }
 
 /* --- Participantes ------------------------------------------------------- */
 
+.participantes p + p {
+  margin-top: var(--space-md);
+}
+
 .participantes {
-  border-top: 1px solid #ffffff10;
-  padding-top: 0.9rem;
+  border-top: 1px solid var(--ui-border);
+  padding-top: var(--space-md);
 }
 
 .participantesLabel {
   display: block;
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #6b6b80;
-  margin-bottom: 0.55rem;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--ui-text-muted);
+  margin-bottom: 0.15rem;
 }
 
 .sinParticipantes {
-  font-size: 0.87rem;
-  color: #6b6b80;
+  font-size: var(--text-sm);
+  color: var(--ui-text-muted);
   font-style: italic;
-}
-
-.participantesLista {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-}
-
-/* Cada socio es una "píldora" con su nombre. */
-.participante {
-  background: #5865f226;
-  border: 1px solid #5865f240;
-  color: #c9cffb;
-  font-size: 0.83rem;
-  font-weight: 600;
-  padding: 0.22rem 0.7rem;
-  border-radius: 999px;
-}
-
-/* Tu propia píldora, en verde: te localizas en un listado largo sin
-   tener que leer todos los nombres. El "(tú)" lo añade la página. */
-.participanteYo {
-  background: #2e9e5a26;
-  border: 1px solid #2e9e5a59;
-  color: #7edeaa;
-  font-size: 0.83rem;
-  font-weight: 700;
-  padding: 0.22rem 0.7rem;
-  border-radius: 999px;
-}
-
-/* Píldora de los INVITADOS (no socios): mismo tamaño pero en ámbar,
-   para que se distinga de un vistazo quién no es socio. */
-.invitado {
-  background: #f0b23226;
-  border: 1px solid #f0b2324d;
-  color: #f4cd8a;
-  font-size: 0.83rem;
-  font-weight: 600;
-  padding: 0.22rem 0.7rem;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-/* Su DNI/NIE, en tono apagado: identifica sin gritar. */
-.invitadoDni {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.74rem;
-  font-weight: 500;
-  letter-spacing: 0.03em;
-  color: #b08a45;
-  text-transform: uppercase;
 }
 
 /* --- Plazas y botón de apuntarse (sección de abiertas) ------------------ */
@@ -351,73 +178,25 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem;
+  gap: var(--space-md);
   flex-wrap: wrap;
-  margin-top: 0.9rem;
+  margin-top: var(--space-md);
 }
 
 .plazas {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  min-width: 11rem;
   flex: 1;
-}
-
-.plazasTexto {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #9a9aad;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-/* La barra en sí: un canal gris de 6px. El ancho del relleno lo
-   inyecta la página por `style`, porque es un dato y no una clase. */
-.plazasBarra {
-  display: block;
-  height: 6px;
-  background: #ffffff14;
-  border-radius: 999px;
-  overflow: hidden;
-  max-width: 16rem;
-}
-
-.plazasRelleno {
-  display: block;
-  height: 100%;
-  background: #5865f2;
-  border-radius: 999px;
-  transition: width 0.3s ease;
-}
-
-/* Relleno de una actividad ya LLENA: en verde, para que el "no quedan
-   plazas" se lea como un estado alcanzado, no como un error. */
-.plazasLleno {
-  display: block;
-  height: 100%;
-  background: #2e9e5a;
-  border-radius: 999px;
-  transition: width 0.3s ease;
+  min-width: 11rem;
 }
 
 /* --- Móvil ---------------------------------------------------------------- */
 
 @media (max-width: 640px) {
-  .header {
-    padding: 1rem;
-  }
-
   .filtros {
     grid-template-columns: 1fr;
-    padding: 1rem;
   }
 
   .filtroAcciones {
     flex-direction: column;
   }
 
-  .tarjeta {
-    padding: 1rem;
-  }
 }

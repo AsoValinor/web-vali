@@ -10,52 +10,8 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: #0d0d14;
-  color: #e6e6ef;
-}
-
-/* --- Cabecera (misma que en /socios/actividades) ------------------------ */
-
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1rem 2rem;
-  border-bottom: 1px solid #ffffff12;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
-.logo {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: #fff;
-}
-.logo span {
-  color: #5865f2;
-}
-
-.nav {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.navLink {
-  color: #9a9aad;
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-.navLink:hover {
-  color: #e6e6ef;
-}
-
-.user {
-  color: #c9c9d6;
-  font-size: 0.9rem;
+  background: var(--ui-bg);
+  color: var(--ui-text);
 }
 
 /* --- Contenido ---------------------------------------------------------- */
@@ -65,359 +21,40 @@
   width: 100%;
   max-width: 860px;
   margin: 0 auto;
-  padding: 2.5rem 1.5rem;
+  padding: var(--space-lg) var(--space-page) var(--space-xl);
 }
 
-.intro {
-  margin-bottom: 2rem;
+/* Título y acción principal en la misma línea. */
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
 }
 
 .title {
-  font-size: 2rem;
-  font-weight: 800;
-  color: #fff;
-  margin-bottom: 0.75rem;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--ui-text);
 }
 
-.subtitle {
-  color: #9a9aad;
-  line-height: 1.65;
-  margin: 0;
+/* Qué día es y cómo verlo. */
+.barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-block: var(--space-md);
 }
-.subtitle strong {
-  color: #c9c9d6;
-}
+/* Siempre dos líneas, sea cual sea el día: el nombre y cuántas hay. */
+.resumen { display: grid; line-height: 1.3; white-space: nowrap; }
+.resumen strong::first-letter { text-transform: uppercase; }
+.resumen span { font-size: var(--text-sm); color: var(--ui-text-muted); }
 
 .footer {
   text-align: center;
-  padding: 2rem;
-  font-size: 0.85rem;
-  color: #6b6b80;
-  border-top: 1px solid #ffffff12;
-}
-
-/* --- Filtros (method="GET": sin JavaScript) ----------------------------- */
-
-.filtros {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 1rem;
-  align-items: end;
-  background: #ffffff08;
-  border: 1px solid #ffffff12;
-  border-radius: 14px;
-  padding: 1.25rem;
-  margin-bottom: 1.5rem;
-}
-
-.filtroCampo {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.filtroLabel {
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #6b6b80;
-}
-
-.filtroInput {
-  background: #0d0d14;
-  border: 1px solid #ffffff26;
-  border-radius: 8px;
-  color: #e6e6ef;
-  font-size: 0.92rem;
-  font-family: inherit;
-  padding: 0.55rem 0.7rem;
-}
-.filtroInput:focus {
-  outline: none;
-  border-color: #5865f2;
-}
-
-.filtroAcciones {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.btnFiltrar {
-  background: #5865f2;
-  color: #fff;
-  font-weight: 600;
-  font-size: 0.9rem;
-  padding: 0.55rem 1.1rem;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-}
-.btnFiltrar:hover {
-  background: #4752c4;
-}
-
-.btnLimpiar {
-  background: transparent;
-  border: 1px solid #ffffff26;
-  color: #9a9aad;
-  font-size: 0.9rem;
-  padding: 0.55rem 1rem;
-  border-radius: 8px;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-}
-.btnLimpiar:hover {
-  border-color: #ffffff40;
-  color: #e6e6ef;
-}
-
-/* --- Navegación de días --------------------------------------------------
-   Anterior | día actual | Siguiente. El día actual va en grande, centrado,
-   para que de un golpe de vista sepas en qué fecha estás mirando. */
-
-.diaNav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  background: #ffffff08;
-  border: 1px solid #ffffff12;
-  border-radius: 14px;
-  padding: 0.9rem 1.25rem;
-  margin-bottom: 1.25rem;
-}
-
-.diaBtn {
-  color: #9a9aad;
-  font-size: 0.88rem;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.diaBtn:hover {
-  color: #e6e6ef;
-}
-
-.diaActual {
-  color: #fff;
-  font-size: 1rem;
-  font-weight: 700;
-  text-transform: capitalize;
-  text-align: center;
-}
-
-/* --- Bloque de reglas --------------------------------------------------- */
-
-.reglas {
-  background: #5865f212;
-  border: 1px solid #5865f233;
-  border-radius: 14px;
-  padding: 1.1rem 1.35rem;
-  margin-bottom: 1.5rem;
-}
-
-.reglasTitulo {
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #8b93f7;
-  margin: 0 0 0.6rem;
-}
-
-.reglasLista {
-  margin: 0;
-  padding-left: 1.15rem;
-  color: #9a9aad;
-  font-size: 0.87rem;
-  line-height: 1.7;
-}
-.reglasLista strong {
-  color: #c9c9d6;
-}
-
-/* --- Contador y vacío --------------------------------------------------- */
-
-.contador {
-  font-size: 0.85rem;
-  color: #6b6b80;
-  margin: 0 0 1rem;
-}
-
-.vacio {
-  color: #6b6b80;
-  font-size: 0.92rem;
-  background: #ffffff08;
-  border: 1px dashed #ffffff26;
-  border-radius: 12px;
-  padding: 2rem;
-  text-align: center;
-  margin: 0;
-  line-height: 1.6;
-}
-.vacio a {
-  color: #8b93f7;
-}
-
-/* --- Lista de reservas -------------------------------------------------- */
-
-.lista {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-}
-
-.tarjeta {
-  display: flex;
-  gap: 1.1rem;
-  background: #ffffff08;
-  border: 1px solid #ffffff12;
-  border-radius: 14px;
-  padding: 1.1rem 1.35rem;
-  align-items: stretch;
-}
-
-/* Columna de la hora: como el margen de un horario de clase. */
-.horario {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.1rem;
-  min-width: 92px;
-  background: #0d0d14;
-  border: 1px solid #ffffff1a;
-  border-radius: 10px;
-  padding: 0.6rem 0.5rem;
-  flex-shrink: 0;
-}
-
-.hora {
-  font-size: 1rem;
-  font-weight: 700;
-  color: #e6e6ef;
-  font-variant-numeric: tabular-nums;
-}
-
-.horaGuion {
-  color: #6b6b80;
-  font-size: 0.8rem;
-}
-
-.cuerpo {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.4rem;
-}
-
-.tarjetaCabecera {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.tarjetaNombre {
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: #fff;
-  margin: 0;
-}
-
-/* Pastilla del espacio: el color lo inyecta `style` desde la página. */
-.pastilla {
-  font-size: 0.78rem;
-  font-weight: 700;
-  border: 1px solid;
-  border-radius: 999px;
-  padding: 0.25rem 0.75rem;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.responsable {
-  font-size: 0.85rem;
-  color: #9a9aad;
-  margin: 0;
-}
-.responsable strong {
-  color: #c9c9d6;
-}
-
-/* --- Acciones de la tarjeta ---------------------------------------------
-   Solo se pintan para quien tiene permiso: "Modificar" es del creador y
-   "Cancelar" del creador o de la junta. El que no tiene permiso ni ve
-   los botones — aunque eso es cortesía: quien de verdad dice qué puedes
-   hacer es la server action. */
-
-.acciones {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  align-items: center;
-  margin-top: 0.35rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid #ffffff10;
-}
-
-.btnEditar {
-  background: transparent;
-  border: 1px solid #ffffff26;
-  color: #9a9aad;
-  font-size: 0.8rem;
-  font-weight: 600;
-  padding: 0.35rem 0.85rem;
-  border-radius: 8px;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  transition: background 0.15s ease, border-color 0.15s ease;
-}
-.btnEditar:hover {
-  background: #ffffff0d;
-  border-color: #ffffff40;
-  color: #e6e6ef;
-}
-
-/* --- Móvil ---------------------------------------------------------------- */
-
-@media (max-width: 640px) {
-  .header {
-    padding: 1rem;
-  }
-
-  .filtros {
-    grid-template-columns: 1fr;
-    padding: 1rem;
-  }
-
-  .filtroAcciones {
-    flex-direction: column;
-  }
-
-  .diaNav {
-    padding: 0.75rem;
-  }
-
-  .diaActual {
-    font-size: 0.9rem;
-  }
-
-  .tarjeta {
-    padding: 1rem;
-    gap: 0.75rem;
-  }
-
-  .horario {
-    min-width: 74px;
-  }
+  padding: var(--space-lg);
+  font-size: var(--text-sm);
+  color: var(--ui-text-muted);
 }

@@ -1,8 +1,10 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { TIPOS_ACTIVIDAD } from "@/lib/validaciones";
+import { claseBoton } from "@/components/boton";
+import Cabecera from "@/components/Cabecera";
+import estilosCampo from "@/components/campo.module.css";
 import styles from "./actividades.module.css";
 
 /**
@@ -23,19 +25,6 @@ const ETIQUETAS_TIPO: Record<string, string> = Object.fromEntries(
   TIPOS_ACTIVIDAD.map((t) => [t.valor, t.etiqueta])
 );
 
-// Colores por tipo, para que el listado se lea de un vistazo.
-// Tiene las MISMAS claves que TIPOS_ACTIVIDAD (los 7 tipos del
-// desplegable); si añades uno nuevo, píntale aquí su color.
-const COLOR_TIPO: Record<string, string> = {
-  JUEGOS_MESA: "#2e9e5a",
-  WARGAME: "#e05252",
-  ROL: "#b06ff2",
-  TALLER: "#f0b232",
-  LIMPIEZA: "#4bb3d6",
-  REUNION: "#5865f2",
-  OTROS: "#9a9aad",
-};
-
 export default async function ActividadesPage({
   searchParams,
 }: {
@@ -47,9 +36,7 @@ export default async function ActividadesPage({
   const { tipo, desde, hasta } = await searchParams;
 
   const session = await auth();
-  const user = session?.user as
-    | { name?: string; isSocio?: boolean; esJunta?: boolean }
-    | undefined;
+  const user = session?.user;
 
   // Sin sesión -> que inicie desde la home.
   if (!user) {
@@ -128,24 +115,11 @@ export default async function ActividadesPage({
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <div className={styles.logo}>
-          Asociación<span> VALINOR </span>Elkartea
-        </div>
-        <nav className={styles.nav}>
-          <Link href="/socios" className={styles.navLink}>
-            Zona de socios
-          </Link>
-          <Link href="/socios/actividades/nueva" className={styles.navLink}>
-            + Registrar actividad
-          </Link>
-          <span className={styles.user}>{user.name}</span>
-        </nav>
-      </header>
+      <Cabecera href="/socios" a="la zona de socios" user={user} />
 
       <main className={styles.content}>
         <div className={styles.intro}>
-          <h1 className={styles.title}>📋 Actividades</h1>
+          <h1 className={styles.title}>Actividades</h1>
           <p className={styles.subtitle}>
             Histórico de actividades registradas por los socios. Puedes
             filtrarlas por tipo y por rango de fechas.
@@ -161,31 +135,33 @@ export default async function ActividadesPage({
           TODOS los campos lo llevan.
         */}
         <form method="GET" className={styles.filtros}>
-          <div className={styles.filtroCampo}>
-            <label className={styles.filtroLabel} htmlFor="tipo">
+          <div className={estilosCampo.campo}>
+            <label className={estilosCampo.etiqueta} htmlFor="tipo">
               Tipo
             </label>
-            <select
-              className={styles.filtroInput}
-              id="tipo"
-              name="tipo"
-              defaultValue={tipoFiltrado}
-            >
-              <option value="">Todos</option>
-              {TIPOS_ACTIVIDAD.map((t) => (
-                <option key={t.valor} value={t.valor}>
-                  {t.etiqueta}
-                </option>
-              ))}
-            </select>
+            <span className={estilosCampo.lista}>
+              <select
+                className={estilosCampo.control}
+                id="tipo"
+                name="tipo"
+                defaultValue={tipoFiltrado}
+              >
+                <option value="">Todos</option>
+                {TIPOS_ACTIVIDAD.map((t) => (
+                  <option key={t.valor} value={t.valor}>
+                    {t.etiqueta}
+                  </option>
+                ))}
+              </select>
+            </span>
           </div>
 
-          <div className={styles.filtroCampo}>
-            <label className={styles.filtroLabel} htmlFor="desde">
+          <div className={estilosCampo.campo}>
+            <label className={estilosCampo.etiqueta} htmlFor="desde">
               Desde
             </label>
             <input
-              className={styles.filtroInput}
+              className={estilosCampo.control}
               id="desde"
               name="desde"
               type="date"
@@ -193,12 +169,12 @@ export default async function ActividadesPage({
             />
           </div>
 
-          <div className={styles.filtroCampo}>
-            <label className={styles.filtroLabel} htmlFor="hasta">
+          <div className={estilosCampo.campo}>
+            <label className={estilosCampo.etiqueta} htmlFor="hasta">
               Hasta
             </label>
             <input
-              className={styles.filtroInput}
+              className={estilosCampo.control}
               id="hasta"
               name="hasta"
               type="date"
@@ -207,13 +183,13 @@ export default async function ActividadesPage({
           </div>
 
           <div className={styles.filtroAcciones}>
-            <button type="submit" className={styles.btnFiltrar}>
+            <button type="submit" className={claseBoton("principal")}>
               Filtrar
             </button>
             {/* `hayFiltros &&` solo pinta el enlace si hay algo que borrar.
                 Un href vacío = quitar todos los filtros de una vez. */}
             {hayFiltros && (
-              <a href="/socios/actividades" className={styles.btnLimpiar}>
+              <a href="/socios/actividades" className={claseBoton("secundario")}>
                 Limpiar
               </a>
             )}
@@ -244,7 +220,7 @@ export default async function ActividadesPage({
                   <div>
                     <h3 className={styles.tarjetaNombre}>{a.nombre}</h3>
                     <p className={styles.tarjetaFecha}>
-                      {fmt(a.fecha)}
+                      {ETIQUETAS_TIPO[a.tipo] ?? a.tipo} · {fmt(a.fecha)}
                       {a.responsableNombre && (
                         <>
                           {" · "}Registrada por{" "}
@@ -253,53 +229,32 @@ export default async function ActividadesPage({
                       )}
                     </p>
                   </div>
-
-                  {/* Pastilla de color según el tipo. */}
-                  <span
-                    className={styles.pastilla}
-                    style={{
-                      // El color sale de un mapa, por eso va con `style` y
-                      // no con una clase: no se puede saber en CSS qué
-                      // tipo le toca a cada tarjeta.
-                      background: `${COLOR_TIPO[a.tipo] ?? "#5865f2"}33`,
-                      color: COLOR_TIPO[a.tipo] ?? "#5865f2",
-                      borderColor: `${COLOR_TIPO[a.tipo] ?? "#5865f2"}66`,
-                    }}
-                  >
-                    {ETIQUETAS_TIPO[a.tipo] ?? a.tipo}
-                  </span>
                 </div>
 
                 {/* Participantes (socios) e invitados (no socios) */}
                 <div className={styles.participantes}>
-                  <span className={styles.participantesLabel}>
-                    Participantes ({a.participantes.length + a.invitados.length})
-                    {a.invitados.length > 0 &&
-                      ` · ${a.invitados.length} ${
-                        a.invitados.length === 1 ? "invitado" : "invitados"
-                      }`}
-                  </span>
-                  {a.participantes.length === 0 && a.invitados.length === 0 ? (
-                    <span className={styles.sinParticipantes}>
+                  {a.participantes.length === 0 && a.invitados.length === 0 && (
+                    <p className={styles.sinParticipantes}>
                       Sin participantes apuntados
-                    </span>
-                  ) : (
-                    <ul className={styles.participantesLista}>
-                      {a.participantes.map((p) => (
-                        <li key={p.id} className={styles.participante}>
-                          {p.nombre}
-                        </li>
-                      ))}
-                      {/* Los invitados van en otra píldora de color y con
-                          el DNI: así se distinguen de un vistazo y quien
-                          consulta (la junta) puede identificarlos. */}
-                      {a.invitados.map((i) => (
-                        <li key={i.id} className={styles.invitado}>
-                          {i.nombre}
-                          <span className={styles.invitadoDni}>{i.dniNie}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    </p>
+                  )}
+                  {a.participantes.length > 0 && (
+                    <p>
+                      <span className={styles.participantesLabel}>
+                        Socios ({a.participantes.length})
+                      </span>
+                      {a.participantes.map((p) => p.nombre).join(", ")}
+                    </p>
+                  )}
+                  {/* Con su DNI: quien consulta (la junta) puede
+                      identificarlos. */}
+                  {a.invitados.length > 0 && (
+                    <p>
+                      <span className={styles.participantesLabel}>
+                        Invitados ({a.invitados.length})
+                      </span>
+                      {a.invitados.map((i) => `${i.nombre} (${i.dniNie})`).join(", ")}
+                    </p>
                   )}
                 </div>
               </li>

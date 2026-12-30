@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { signInWithDiscord } from "@/lib/actions";
+import BotonDiscord from "@/components/BotonDiscord";
 import FormularioSocio from "@/components/FormularioSocio";
+import { claseBoton } from "@/components/boton";
+import Flecha from "@/components/Flecha";
+import Cabecera from "@/components/Cabecera";
 import styles from "./no-socio.module.css";
 
 /**
@@ -20,9 +23,7 @@ import styles from "./no-socio.module.css";
  */
 export default async function NoSocioPage() {
   const session = await auth();
-  const user = session?.user as
-    | { name?: string; isSocio?: boolean; discordId?: string }
-    | undefined;
+  const user = session?.user;
 
   // Quien YA es socio no debe ver el formulario de alta: si llega aquí
   // (por URL escrita a mano o por el botón "atrás"), le devolvemos a
@@ -33,20 +34,11 @@ export default async function NoSocioPage() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <div className={styles.logo}>
-          Asociación<span> VALINOR </span>Elkartea
-        </div>
-        <Link href="/" className={styles.homeLink}>
-          Inicio
-        </Link>
-      </header>
+      <Cabecera href="/" a="la portada" user={user} sinMenu />
 
       <main className={styles.content}>
         {/* ---- Tarjeta introductoria ---- */}
         <div className={styles.card}>
-          <span className={styles.icon}>🧾</span>
-
           <h1 className={styles.title}>
             {user ? `Hola, ${user.name}` : "Todavía no eres socio"}
           </h1>
@@ -80,19 +72,15 @@ export default async function NoSocioPage() {
 
           <div className={styles.actions}>
             {user ? (
-              <Link href="/socios" className={styles.ghost}>
+              <Link href="/socios" className={claseBoton("secundario")}>
                 Reintentar acceso
               </Link>
             ) : (
-              // Server action que dispara el login con Discord.
-              <form action={signInWithDiscord}>
-                <button type="submit" className={styles.primary}>
-                  Iniciar sesión con Discord →
-                </button>
-              </form>
+              <BotonDiscord />
             )}
-            <Link href="/" className={styles.ghost}>
-              ← Volver al inicio
+            <Link href="/" className={claseBoton("secundario")}>
+              <Flecha atras />
+              Volver al inicio
             </Link>
           </div>
 
@@ -103,7 +91,7 @@ export default async function NoSocioPage() {
 
         {/* ---- Formulario de alta (solo si ha iniciado sesión) ---- */}
         {/*{user ? (
-          <FormularioSocio discordNombre={user.name} />
+          <FormularioSocio discordNombre={user.name ?? undefined} />
         ) : (
           <p className={styles.formHint}>
             Inicia sesión con Discord para poder rellenar el formulario.

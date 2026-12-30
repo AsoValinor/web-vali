@@ -1,0 +1,131 @@
+/* Todos los campos de la web: formularios, filtros y casillas.
+
+   <div class=campo>
+     <label class=etiqueta>…<span class=opcional> (opcional)</span></label>
+     <input class=control>   (los <select>, dentro de <span class=lista>)
+     <p class=error>
+   </div>
+
+   Lo normal es que un campo sea obligatorio: solo se marcan los opcionales. */
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+fieldset > .campo:not(:last-child) { margin-bottom: var(--space-lg); }
+
+.etiqueta {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--ui-text);
+}
+.opcional { font-weight: 400; color: var(--ui-text-muted); }
+
+/* Justo debajo del campo, para relacionarlos sin señalar. */
+.error {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--status-danger);
+}
+
+/* 16px de letra: con menos, el iPhone hace zoom al tocar el campo. */
+.control {
+  --anillo: var(--brand);
+
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 3rem;
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  background: var(--ui-surface-alt);
+  color: var(--ui-text);
+  font: inherit;
+  font-size: var(--text-base);
+  line-height: 1.4;
+  appearance: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.control::placeholder { color: var(--ui-text-muted); opacity: 1; }
+.control::-webkit-date-and-time-value { text-align: left; }
+.control:hover { background: color-mix(in srgb, var(--ui-surface-alt) 92%, var(--ui-text)); }
+.control[aria-invalid="true"] {
+  --anillo: var(--status-danger);
+  background: var(--status-danger-soft);
+}
+.control.control:focus {
+  outline: none;
+  border-color: var(--anillo);
+  box-shadow: inset 0 0 0 1px var(--anillo);
+  background: var(--ui-surface);
+}
+.control:disabled {
+  background: var(--ui-surface-alt);
+  color: var(--ui-text-muted);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+textarea.control { min-height: 5rem; resize: vertical; }
+
+/* Flecha propia: la del navegador cambia en cada sistema. */
+.lista { position: relative; display: block; min-width: 0; }
+.lista .control { padding-right: 2.5rem; cursor: pointer; text-overflow: ellipsis; }
+.lista::after {
+  content: "";
+  position: absolute;
+  right: 1.1rem;
+  top: calc(50% - 0.35rem);
+  width: 0.45rem;
+  height: 0.45rem;
+  border: solid var(--ui-text-muted);
+  border-width: 0 1.75px 1.75px 0;
+  rotate: 45deg;
+  pointer-events: none;
+}
+
+/* Toda la fila se pulsa, no solo el cuadrito. */
+.casilla {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0 0.9rem;
+  border-radius: var(--radius-button);
+  background: var(--ui-surface-alt);
+  color: var(--ui-text);
+  cursor: pointer;
+}
+.casilla:has(:checked) { background: var(--brand-soft); }
+.casilla input {
+  display: grid;
+  place-content: center;
+  flex-shrink: 0;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin: 0;
+  border: 1.5px solid var(--ui-border-strong);
+  border-radius: var(--radius-small);
+  background: var(--ui-surface);
+  appearance: none;
+  cursor: pointer;
+}
+.casilla input:checked { border-color: var(--brand); background: var(--brand); }
+.casilla input:checked::after {
+  content: "";
+  width: 0.35rem;
+  height: 0.65rem;
+  margin-top: -0.15rem;
+  border: solid var(--on-fill);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+}
+.casilla input:focus-visible { outline: 2px solid var(--ui-text); outline-offset: 2px; }
+/* Con colores forzados el fondo desaparece: que quede el borde. */
+@media (forced-colors: active) {
+  .control, .casilla { border: 1px solid; }
+}

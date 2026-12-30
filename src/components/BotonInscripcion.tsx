@@ -18,6 +18,8 @@ import {
   desapuntarseActividad,
 } from "@/lib/actions-actividades";
 import type { EstadoInscripcion } from "@/lib/actions-actividades";
+import { claseBoton } from "@/components/boton";
+import Flecha from "@/components/Flecha";
 import styles from "./boton-inscripcion.module.css";
 
 const ESTADO_INICIAL: EstadoInscripcion = { ok: false };
@@ -46,21 +48,15 @@ export default function BotonInscripcion({
             solo lo usa para buscar la actividad: quién se desapunta sale
             SIEMPRE de la sesión. */}
         <input type="hidden" name="id" value={actividadId} />
-        <button type="submit" className={styles.botonApuntado}>
-          ✓ Apuntado (desapuntarse)
+        <button type="submit" className={claseBoton("exito")}>
+          Apuntado (desapuntarse)
         </button>
       </form>
     );
   }
 
-  // --- Sin huecos: no hay nada que apuntar ----------------------------
-  if (plazasLibres === 0) {
-    return (
-      <span className={styles.completa} role="status">
-        Plazas completas
-      </span>
-    );
-  }
+  // Sin huecos no hay nada que pulsar; la tarjeta ya dice "Plazas completas".
+  if (plazasLibres === 0) return null;
 
   // --- Apuntarse ------------------------------------------------------
   return (
@@ -69,11 +65,12 @@ export default function BotonInscripcion({
         <input type="hidden" name="id" value={actividadId} />
         <button
           type="submit"
-          className={styles.boton}
+          className={claseBoton("principal")}
           disabled={pending}
           aria-busy={pending}
         >
-          {pending ? "Apuntando…" : "Apuntarse →"}
+          {pending ? "Apuntando…" : "Apuntarse"}
+          {!pending && <Flecha />}
         </button>
       </form>
 

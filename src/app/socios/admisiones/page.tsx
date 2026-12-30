@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import TarjetaAdmision from "@/components/TarjetaAdmision";
 import { VOTOS_PARA_RECHAZAR } from "@/lib/admision";
+import Cabecera from "@/components/Cabecera";
 import styles from "./admisiones.module.css";
 
 /**
@@ -19,14 +19,7 @@ import styles from "./admisiones.module.css";
  */
 export default async function AdmisionesPage() {
   const session = await auth();
-  const user = session?.user as
-    | {
-        name?: string;
-        isSocio?: boolean;
-        esJunta?: boolean;
-        discordId?: string;
-      }
-    | undefined;
+  const user = session?.user;
 
   // Sin sesión -> a la home.
   if (!user) {
@@ -90,21 +83,11 @@ export default async function AdmisionesPage() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <div className={styles.logo}>
-          Asociación<span> VALINOR </span>Elkartea
-        </div>
-        <nav className={styles.nav}>
-          <Link href="/socios" className={styles.navLink}>
-            Zona de socios
-          </Link>
-          <span className={styles.user}>{user.name}</span>
-        </nav>
-      </header>
+      <Cabecera href="/socios" a="la zona de socios" user={user} />
 
       <main className={styles.content}>
         <div className={styles.intro}>
-          <h1 className={styles.title}>🗳️ Admisiones</h1>
+          <h1 className={styles.title}>Admisiones</h1>
           <p className={styles.subtitle}>
             Cada solicitud está abierta a votación <strong>7 días</strong>. Si
             recibe <strong>{VOTOS_PARA_RECHAZAR} votos en contra</strong> se
@@ -117,7 +100,7 @@ export default async function AdmisionesPage() {
         <section className={styles.seccion}>
           <h2 className={styles.seccionTitle}>
             En votación{" "}
-            <span className={styles.contador}>{enVotacion.length}</span>
+            <span className={styles.cuenta}>{enVotacion.length}</span>
           </h2>
 
           {enVotacion.length === 0 ? (
@@ -145,7 +128,7 @@ export default async function AdmisionesPage() {
           <section className={styles.seccion}>
             <h2 className={styles.seccionTitle}>
               Rechazadas que puedes reactivar{" "}
-              <span className={styles.contador}>{reactivables.length}</span>
+              <span className={styles.cuenta}>{reactivables.length}</span>
             </h2>
             <p className={styles.notaSeccion}>
               Al reactivar, la solicitud vuelve a votación y{" "}

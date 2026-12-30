@@ -1,0 +1,122 @@
+/* Menú flotante (Menu.tsx). `.hueco` mide lo que la caja abierta y no se ve ni
+   se toca; `.caja` crece dentro, desde la esquina del botón. */
+.hueco {
+  position: fixed;
+  z-index: 10;
+  inset: auto 1rem calc(1rem + env(safe-area-inset-bottom));
+  /* Lo que ocupan sus filas (--n, los enlaces). En el móvil la X va a la
+     derecha de la columna, así que no necesita sitio propio debajo. */
+  height: calc(var(--n) * 2.5rem + 1rem);
+  max-height: calc(100svh - 2rem);
+  container-type: size;
+  pointer-events: none;
+}
+
+.caja {
+  --giro: cubic-bezier(0.3, 0.9, 0.3, 1);
+
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 3.5rem;
+  height: 3.5rem;
+  overflow: hidden;
+  border-radius: var(--radius-button);
+  /* Los colores del botón secundario (boton.module.css). La sombra lo despega
+     de los demás botones cuando pasa por encima. */
+  background: color-mix(in srgb, var(--brand) 14%, var(--ui-surface));
+  color: var(--brand);
+  box-shadow: 0 8px 28px -8px rgb(0 0 0 / 0.35);
+  pointer-events: auto;
+}
+.abierta {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-card);
+}
+
+.boton {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: none;
+  border-radius: var(--radius-button);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.boton svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+.boton path { transform-box: view-box; transform-origin: center; }
+.abierta .boton path:nth-child(1) { transform: rotate(45deg) translateY(5px); }
+.abierta .boton path:nth-child(2) { opacity: 0; }
+.abierta .boton path:nth-child(3) { transform: rotate(-45deg) translateY(-5px); }
+
+/* Ya con su tamaño final: la caja los destapa al crecer, sin recolocarlos. */
+.enlaces {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  align-content: start;
+  width: 100cqw;
+  height: 100cqh;
+  padding: 0.5rem 3.5rem 0.5rem 0.5rem;
+  overflow-y: auto;
+  opacity: 0;
+}
+.abierta .enlaces { opacity: 1; }
+
+.enlace {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  border-radius: var(--radius-button);
+  color: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  text-decoration: none;
+}
+.enlace svg { flex-shrink: 0; width: 1.25rem; height: 1.25rem; }
+.enlace[aria-current] { background: color-mix(in srgb, var(--brand) 14%, transparent); }
+.enlace:active { background: color-mix(in srgb, var(--brand) 24%, transparent); }
+@media (hover: hover) {
+  .enlace:hover { background: color-mix(in srgb, var(--brand) 14%, transparent); }
+}
+.boton:focus-visible,
+.enlace:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+
+@media (min-width: 800px) {
+  /* Con sitio, dos columnas y la X debajo. */
+  .hueco {
+    left: auto;
+    width: 400px;
+    height: calc(var(--n) / 2 * 2.5rem + 4rem);
+  }
+  .enlaces {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0.5rem 0.5rem 3.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .caja { transition: width 0.35s var(--giro), height 0.35s var(--giro), border-radius 0.35s var(--giro); }
+  .boton path { transition: transform 0.25s ease-out, opacity 0.15s ease-out; }
+  .enlaces { transition: opacity 0.12s ease-out; }
+  .abierta .enlaces { transition: opacity 0.2s ease-out 0.12s; }
+}

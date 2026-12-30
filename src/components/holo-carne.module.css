@@ -1,0 +1,71 @@
+/* Brillo de nácar del carné (HoloCarne.tsx): velos de color grandes y suaves
+   que se cruzan en sentidos contrarios, como el interior de una concha.
+
+   Inspirado en los de https://poke-holo.simey.me/, pero escrito desde cero:
+   aquel código es GPL-3 y no se puede copiar aquí.
+
+   Pinta luz sobre NEGRO y se mezcla con `screen`, donde el negro no cambia nada
+   y lo claro se suma al color de debajo. Sobre el carné claro se invierte (ver
+   .aliado en carne.module.css). */
+
+.holo {
+  /* Dónde cae la luz (0-100). Las pone el sensor. */
+  --x: 50;
+  --y: 50;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* Recorte propio: solo con el del carné asoma un hilo por el borde. */
+  border-radius: inherit;
+  opacity: 0;
+  background-image:
+    radial-gradient(
+      circle at calc(var(--x) * 1%) calc(var(--y) * 1%),
+      var(--luz-cerca, white),
+      var(--luz-lejos, rgb(60 60 60)) 90%
+    ),
+    linear-gradient(
+      65deg,
+      var(--holo-5), white, var(--holo-1), white, var(--holo-4), white, var(--holo-6), white,
+      var(--holo-5)
+    ),
+    linear-gradient(
+      130deg,
+      var(--holo-4), var(--holo-6), var(--holo-1), var(--holo-2), var(--holo-3), var(--holo-4),
+      var(--holo-6)
+    );
+  background-size: 100% 100%, 280% 280%, 220% 220%;
+  background-position:
+    center,
+    calc(var(--x) * 1%) calc(var(--y) * 1%),
+    calc(100% - var(--x) * 1%) calc(100% - var(--y) * 1%);
+  background-blend-mode: multiply, multiply, normal;
+  mix-blend-mode: var(--mezcla, screen);
+  filter: var(--inversion, none);
+  /* Se apaga hacia el nombre, que está abajo a la izquierda. */
+  mask-image: linear-gradient(to top right, rgb(0 0 0 / 0.3) 15%, black 60%);
+  transition: opacity 0.8s ease;
+}
+.activo { opacity: 0.6; }
+
+/* Permiso del sensor (solo iOS). Va bajo el tipo de socio, el único sitio al que
+   no llegan ni el escudo ni un nombre largo. */
+.permiso {
+  position: absolute;
+  top: 2.875rem;
+  left: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.6rem 0.35rem 0.45rem;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-button);
+  background: none;
+  color: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+/* 44px de alto para el dedo, sin que se vea más grande. */
+.permiso::after { content: ""; position: absolute; inset: -0.5rem; }
+.permiso svg { width: 1.125rem; height: 1.125rem; }

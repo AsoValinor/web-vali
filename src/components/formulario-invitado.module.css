@@ -1,6 +1,5 @@
 /* Estilos del formulario de alta de invitados.
-   Misma paleta que formulario-actividad (fondo oscuro, dorado y
-   blurple): aquí solo se añaden las clases propias de este formulario
+   Colores: la paleta de globals.css: aquí solo se añaden las clases propias de este formulario
    (éxito con acciones y enlace de vuelta). */
 
 /* Contenedor: mismo ancho y centrado que el resto de formularios, para
@@ -8,64 +7,46 @@
 .wrapper {
   max-width: 760px;
   width: 100%;
-  margin: 0 auto 3rem;
+  margin: 0 auto;
   text-align: left;
 }
 
 /* Cabecera: título + subtítulo que recuerda que aquí se da de alta a
    una persona NO socia (el invitado se identifica por DNI/NIE). */
 .header {
-  margin-bottom: 1.5rem;
+  margin-bottom: 0;
 }
 
 .title {
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: #fff;
-  margin-bottom: 0.5rem;
-}
-
-.subtitle {
-  color: #9a9aad;
-  line-height: 1.6;
-  font-size: 0.95rem;
-}
-
-/* Lo importante del subtítulo va en negrita más clara: el lector que
-   escanea la página se queda con eso. */
-.subtitle strong {
-  color: #c9c9d6;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--ui-text);
+  margin-bottom: var(--space-sm);
 }
 
 /* --- Formulario ------------------------------------------------------- */
 
-/* Tarjeta translúcida: el formulario se lee como un panel aparte
-   sobre el fondo oscuro de la página, sin un bloque sólido. */
+/* Sin caja: los campos van directamente sobre la página, a todo el ancho. */
 .form {
-  background: #ffffff08;
-  border: 1px solid #ffffff12;
-  border-radius: 16px;
-  padding: 2rem;
+  margin-top: var(--space-lg);
 }
 
 /* Sin borde propio: la separación entre bloques la marca la leyenda
-   dorada, no una caja doble alrededor del fieldset. */
+   de texto, no una caja doble alrededor del fieldset. */
 .fieldset {
   border: none;
   padding: 0;
-  margin: 0 0 1.75rem;
+  margin: 0 0 var(--space-xl);
 }
 
-/* Título del bloque en dorado y versalitas: el dorado agrupa, el
-   blurple señala dónde se interactúa. */
+/* Título del bloque. Va en color de texto: el de marca se
+   reserva para lo que se puede pulsar. */
 .legend {
-  font-size: 0.8rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #f0b232;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--ui-text);
   padding: 0;
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-md);
 }
 
 /* Dos columnas para los campos cortos (fecha + género): acorta el
@@ -73,188 +54,61 @@
 .row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-
-/* Campo: etiqueta pegada a su control, para que la relación se entienda
-   aunque se lea la página de un vistazo. */
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
+  align-items: start;
+  gap: var(--space-lg) var(--space-md);
+  margin-bottom: var(--space-lg);
 }
 
 .row:last-child {
   margin-bottom: 0;
 }
 
-/* El último campo del fieldset no necesita margen extra. */
-.fieldset .field:last-child {
-  margin-bottom: 0;
-}
-
-/* Etiqueta en gris claro: pesa menos que el valor escrito, pero sigue
-   siendo legible sobre el fondo oscuro. */
-.label {
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: #c9c9d6;
-}
-
-/* Base compartida de los controles: fondo casi negro (el de la página)
-   para que el campo parezca un hueco, no una pastilla. */
-.input,
-.select {
-  background: #0d0d14;
-  border: 1px solid #ffffff26;
-  border-radius: 8px;
-  color: #e6e6ef;
-  font-size: 0.95rem;
-  font-family: inherit;
-  padding: 0.65rem 0.8rem;
-  transition: border-color 0.15s ease;
-}
-
-/* Foco en blurple: sustituye el anillo por defecto del navegador por
-   una señal de color coherente con la paleta (accesibilidad sin romper
-   la estética). */
-.input:focus,
-.select:focus {
-  outline: none;
-  border-color: #5865f2;
-}
-
-/* Marca en rojo los campos con error. */
-.input[aria-invalid="true"],
-.select[aria-invalid="true"] {
-  border-color: #e05252;
-}
-
-/* El desplegable "Género" es clicable como un botón. */
-.select {
-  cursor: pointer;
-}
-
-/* Error de un campo: justo debajo del campo y en el mismo rojo del
-   borde invalidado, para relacionarlos sin señalar. */
-.error {
-  color: #ff8080;
-  font-size: 0.82rem;
-  margin: 0;
-}
-
 /* Error global (lo devuelve la server action: DNI ya existente, etc.):
    caja arriba del formulario y `role="alert"` en el JSX para que lo
    anuncie el lector de pantalla. */
 .formError {
-  background: #e052521f;
-  border: 1px solid #e0525259;
-  color: #ffb3b3;
-  border-radius: 8px;
-  padding: 0.8rem 1rem;
-  font-size: 0.9rem;
-  margin: 0 0 1.5rem;
-  line-height: 1.5;
-}
-
-/* Texto pequeño bajo un campo: explica sin estorbar. */
-.hint {
-  font-size: 0.8rem;
-  color: #6b6b80;
-  line-height: 1.5;
-  margin: 0.25rem 0 0;
+  background: var(--status-danger-soft);
+  border: 1px solid var(--status-danger);
+  color: var(--status-danger);
+  border-radius: var(--radius-button);
+  padding: var(--space-md) var(--space-md);
+  font-size: var(--text-sm);
+  margin: 0 0 var(--space-lg);
 }
 
 /* --- Botón ------------------------------------------------------------ */
-
-/* Única acción del formulario: a todo el ancho para que no haya duda
-   de dónde pulsar tras repasar los datos. */
-.submit {
-  width: 100%;
-  background: #5865f2;
-  color: #fff;
-  font-weight: 700;
-  font-size: 1rem;
-  padding: 0.85rem;
-  border: none;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-
-/* Hover: se oscurece un punto. `:not(:disabled)` para que el efecto
-   desaparezca mientras la petición está en vuelo. */
-.submit:hover:not(:disabled) {
-  background: #4752c4;
-}
-
-/* Deshabilitado mientras `useActionState` manda la acción: evita el
-   doble clic y el invitado dado de alta dos veces. */
-.submit:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-/* Nota discreta bajo el botón: recuerda lo que pasará después sin
-   competir con la acción principal. */
-.note {
-  font-size: 0.8rem;
-  color: #6b6b80;
-  text-align: center;
-  margin: 1rem 0 0;
-}
 
 /* --- Confirmación ------------------------------------------------------ */
 
 /* Éxito: el formulario se sustituye por este panel verde centrado;
    mismo ancho que la tarjeta para que no salte el layout. */
 .success {
-  background: #2e9e5a1f;
-  border: 1px solid #2e9e5a59;
-  border-radius: 16px;
-  padding: 2.5rem;
+  background: var(--status-success-soft);
+  border: 1px solid var(--status-success);
+  border-radius: var(--radius-card);
+  padding: var(--space-xl) var(--space-page);
   text-align: center;
 }
 
-.successIcon {
-  font-size: 2.75rem;
-  display: block;
-  margin-bottom: 1rem;
-}
-
 .successTitle {
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: #fff;
-  margin-bottom: 0.75rem;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--ui-text);
+  margin-bottom: var(--space-sm);
 }
 
 .successText {
-  color: #c9c9d6;
-  line-height: 1.6;
-  margin: 0 0 1.5rem;
+  color: var(--ui-text);
+  margin: 0 0 var(--space-lg);
 }
 
 /* Tras el aviso: otro invitado o volver. */
 .successAcciones {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var(--space-md);
   max-width: 320px;
   margin: 0 auto;
-}
-
-/* Enlace "vuelta a la lista": sin botón, para no competir con la
-   acción principal de la pantalla de éxito (registrar otro). */
-.successLink {
-  color: #9a9aad;
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-.successLink:hover {
-  color: #e6e6ef;
 }
 
 /* --- Móvil ------------------------------------------------------------ */
@@ -264,9 +118,5 @@
 @media (max-width: 640px) {
   .row {
     grid-template-columns: 1fr;
-  }
-
-  .form {
-    padding: 1.25rem;
   }
 }

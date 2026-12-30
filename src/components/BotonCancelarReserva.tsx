@@ -9,6 +9,7 @@
 // Esto es solo cortesía visual: cualquiera puede invocar la action a
 // mano, y ella se niega si no es el creador o la junta.
 import { cancelarReserva } from "@/lib/actions-reservas";
+import { claseBoton } from "@/components/boton";
 import styles from "./boton-cancelar.module.css";
 
 export default function BotonCancelarReserva({
@@ -34,7 +35,7 @@ export default function BotonCancelarReserva({
       {/* El id viaja en un campo oculto; aunque alguien lo cambie a mano,
           la action vuelve a comprobar quién es quién en el servidor. */}
       <input type="hidden" name="id" value={id} />
-      <button type="submit" className={styles.boton}>
+      <button type="submit" className={claseBoton("peligro")}>
         Cancelar
       </button>
     </form>

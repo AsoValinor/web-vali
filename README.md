@@ -15,7 +15,7 @@ nueva** con su formulario o su tabla de datos.
 | --- | --- | --- | --- |
 | Portada | `/` | cualquiera | Informa del estado de tu cuenta y da el botón de login con Discord. |
 | No socio | `/no-socio` | cualquiera | Explica por qué no eres socio y permite **solicitar el alta** (formulario). |
-| Zona de socios | `/socios` | socios | Menú con las tarjetas de cada sección. |
+| Zona de socios | `/socios` | socios | Menú con las secciones. |
 | Registro de actividad | `/socios/actividades/nueva` | socios | Crea una actividad apuntando **socios** (lista) e **invitados** (DNI a mano). |
 | Listado de actividades | `/socios/actividades` | **solo junta** | Histórico con filtros por tipo y rango de fechas. |
 | Invitados | `/socios/invitados` | socios | Da de alta a personas **no socias** (DNI/NIE, nombre, nacimiento, género, CP). |
@@ -42,8 +42,17 @@ como `user.isSocio` y `user.esJunta`.
 - **Prisma + PostgreSQL** — esquema en `prisma/schema.prisma`, migraciones
   en `prisma/migrations/`, cliente en `src/lib/db.ts`.
 - **CSS Modules** — un `*.module.css` por sección/componente; sin
-  frameworks externos. Paleta oscura (`#0d0d14`), dorado (`#f0b232`) y
-  blurple (`#5865f2`).
+  frameworks externos. La paleta (marca, estado e interfaz, en
+  claro y oscuro) son variables en `src/app/globals.css`: usa siempre
+  `var(--...)`, nunca un color suelto. Ahí está también la
+  escala tipográfica (`--text-*`, `--weight-*`) y la de espacios
+  (`--space-*`). Fuente: Inter.
+  Los botones y enlaces con forma de botón llevan `claseBoton("principal")`
+  (`src/components/boton.ts`; variantes en `/ui`). Los demás enlaces,
+  `claseEnlace` (`src/components/enlace.ts`). Nada de píldoras
+  para tipos, nombres o cantidades: solo para un estado excepcional.
+  Los campos usan `src/components/campo.module.css`; se marcan los
+  opcionales, no los obligatorios.
 - **Docker** — PostgreSQL local con `docker-compose.yml`.
 - **Vercel** — despliegue de producción.
 
@@ -127,9 +136,18 @@ src/
         editar/[id]/page.tsx ← editar una concreta
       admisiones/page.tsx  ← panel de votación
 
-  components/              ← componentes de CLIENTE ("use client")
+  components/              ← piezas comunes; solo llevan "use client" las que lo necesitan
     FormularioSocio.tsx / FormularioActividad.tsx / FormularioInvitado.tsx
     FormularioReserva.tsx / TarjetaAdmision.tsx / BotonCancelarReserva.tsx
+    EnlaceTransicion.tsx / ArrastrarCarne.tsx ← el carné viaja entre la portada y /socios,
+                             al pulsar o al arrastrarlo (useTransicion.ts)
+    Cabecera.tsx           ← volver + usuario + menú flotante (Volver, Usuario, Menu)
+    SelectorDia.tsx / CambioVista.tsx       ← día y vista de las reservas
+    AgendaReservas.tsx / CalendarioReservas.tsx ← las dos vistas del día
+    Carne.tsx              ← el carné de la portada
+    FondoCarne.tsx / HoloCarne.tsx ← su dibujo y su brillo (sensor del móvil)
+    MasInfo.tsx / Plazas.tsx / Icono.tsx / Flecha.tsx / Escudo.tsx
+    boton.ts / enlace.ts   ← clases de botones y enlaces
     *.module.css           ← estilos de cada componente
 
   lib/                     ← lógica compartida
@@ -144,6 +162,7 @@ src/
     actions-admision.ts    ← server actions: votar / tramitar / reactivar
     admision.ts            ← constantes y tipos de la admisión (sin "use server")
     reservas.ts            ← lógica de espacios y horarios (pura)
+    inclinacion.ts         ← de los ángulos del móvil a la posición de la luz (pura)
 
   types/next-auth.d.ts     ← extiende la sesión con isSocio/esJunta/discordId
 ```
@@ -170,7 +189,7 @@ El flujo de login está en `src/lib/auth.ts`:
    - `esJunta` para secciones exclusivas (el listado de actividades, el censo
      de invitados).
 
-> ⚠️ Ocultar un enlace **no es seguridad**: es cortesía visual. La comprobación
+> **Ojo:** ocultar un enlace **no es seguridad**: es cortesía visual. La comprobación
 > de verdad es SIEMPRE el `redirect`/`if` dentro de la página o de la server
 > action, porque cualquiera puede escribir la URL a mano o invocar la action.
 
@@ -223,12 +242,13 @@ Toda pestaña es un **componente de servidor** en `src/app/.../page.tsx`:
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import Cabecera from "@/components/Cabecera";
 import styles from "./mi-seccion.module.css";
 
 export default async function MiSeccionPage() {
   // 1) Sesión y permisos (¡siempre aquí, en el servidor!)
   const session = await auth();
-  const user = session?.user as { name?: string; isSocio?: boolean } | undefined;
+  const user = session?.user;
   if (!user) redirect("/");
   if (!user.isSocio) redirect("/no-socio");
 
@@ -238,7 +258,7 @@ export default async function MiSeccionPage() {
   // 3) Estructura: cabecera → contenido → pie
   return (
     <div className={styles.page}>
-      <header className={styles.header}>…</header>
+      <Cabecera href="/socios" a="la zona de socios" user={user} />
       <main className={styles.content}>…</main>
       <footer className={styles.footer}>…</footer>
     </div>
@@ -249,7 +269,7 @@ export default async function MiSeccionPage() {
 Los estilos van en un `*.module.css` junto a la página; se importan como
 `import styles from "./mi-seccion.module.css"` y se usan como
 `className={styles.algo}`. Las clases de un módulo **no** se mezclan con las
-de otro: por eso todas las secciones pueden repetir nombres como `.header`
+de otro: por eso todas las secciones pueden repetir nombres como `.content`
 o `.title`.
 
 ---
@@ -419,6 +439,8 @@ export async function guardarPrestamo(
 import { useActionState } from "react";
 import { guardarPrestamo } from "@/lib/actions-prestamos";
 import type { EstadoPrestamo } from "@/lib/actions-prestamos";
+import { claseBoton } from "./boton";
+import estilosCampo from "./campo.module.css";
 import styles from "./formulario-prestamo.module.css";
 
 const ESTADO_INICIAL: EstadoPrestamo = { ok: false };
@@ -437,28 +459,28 @@ export default function FormularioPrestamo() {
     <form action={formAction} className={styles.form} noValidate>
       {state.mensaje && <p className={styles.formError} role="alert">{state.mensaje}</p>}
 
-      <label className={styles.label} htmlFor="concepto">Concepto</label>
+      <label className={estilosCampo.etiqueta} htmlFor="concepto">Concepto</label>
       <input
-        className={styles.input}
+        className={estilosCampo.control}
         id="concepto"
         name="concepto"
         defaultValue={v.concepto ?? ""}      {/* no controlado */}
         aria-invalid={!!e.concepto}
       />
-      {e.concepto && <p className={styles.error} role="alert">{e.concepto}</p>}
+      {e.concepto && <p className={estilosCampo.error} role="alert">{e.concepto}</p>}
 
-      <label className={styles.label} htmlFor="fechaPrestamo">Fecha</label>
+      <label className={estilosCampo.etiqueta} htmlFor="fechaPrestamo">Fecha</label>
       <input
-        className={styles.input}
+        className={estilosCampo.control}
         id="fechaPrestamo"
         name="fechaPrestamo"
         type="date"
         defaultValue={v.fechaPrestamo ?? ""}
         aria-invalid={!!e.fechaPrestamo}
       />
-      {e.fechaPrestamo && <p className={styles.error} role="alert">{e.fechaPrestamo}</p>}
+      {e.fechaPrestamo && <p className={estilosCampo.error} role="alert">{e.fechaPrestamo}</p>}
 
-      <button className={styles.submit} type="submit" disabled={pending}>
+      <button className={claseBoton("principal", { ancho: true })} type="submit" disabled={pending} aria-busy={pending}>
         {pending ? "Guardando…" : "Registrar préstamo"}
       </button>
     </form>
@@ -474,18 +496,16 @@ Crea también `src/components/formulario-prestamo.module.css` (puedes copiar
 Aquí conviven el **formulario** y la **tabla** con los datos de la BD:
 
 ```tsx
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import FormularioPrestamo from "@/components/FormularioPrestamo";
+import Cabecera from "@/components/Cabecera";
 import styles from "./prestamos.module.css";
 
 export default async function PrestamosPage() {
   const session = await auth();
-  const user = session?.user as
-    | { name?: string; isSocio?: boolean }
-    | undefined;
+  const user = session?.user;
 
   if (!user) redirect("/");
   if (!user.isSocio) redirect("/no-socio");
@@ -511,17 +531,11 @@ export default async function PrestamosPage() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <div className={styles.logo}>Asociación<span> VALINOR </span>Elkartea</div>
-        <nav className={styles.nav}>
-          <Link href="/socios" className={styles.navLink}>Zona de socios</Link>
-          <span className={styles.user}>{user.name}</span>
-        </nav>
-      </header>
+      <Cabecera href="/socios" a="la zona de socios" user={user} />
 
       <main className={styles.content}>
         <div className={styles.intro}>
-          <h1 className={styles.title}>🔧 Préstamos de material</h1>
+          <h1 className={styles.title}>Préstamos de material</h1>
           <p className={styles.subtitle}>Registra qué material sale y quién lo lleva.</p>
         </div>
 
@@ -575,21 +589,20 @@ tabla y estados vacíos).
 
 ### Paso 6 — Enlaces (para que se pueda llegar)
 
-1. **Tarjeta en el menú**: añade un bloque en `src/app/socios/page.tsx`,
-   dentro de `<div className={styles.grid}>`:
+1. **Opción en el menú**: añade un enlace en `src/app/socios/page.tsx`,
+   dentro de `<nav className={styles.menu}>`. Solo icono y nombre de
+   la acción, sin texto explicativo (si falta el icono, añádelo en
+   `src/components/Icono.tsx`):
 
    ```tsx
-   <div className={styles.card}>
-     <h3 className={styles.cardTitle}>🔧 Préstamos</h3>
-     <p className={styles.cardText}>Material que sale del local y quién lo lleva.</p>
-     <Link href="/socios/prestamos" className={styles.cardLink}>
-       Ver préstamos →
-     </Link>
-   </div>
+   <Link href="/socios/prestamos" className={opcion}>
+     <Icono nombre="prestamo" />
+     Ver préstamos
+   </Link>
    ```
 
-2. **Opcional**: enlace en la cabecera (`<nav>`) de las páginas relacionadas,
-   como hace `/socios/invitados` con "Ver todos los invitados".
+2. **Opcional**: añádelo también al menú flotante de las páginas interiores
+   (`ENLACES` en `src/components/Menu.tsx`).
 
 ### Paso 7 — Comprobar
 

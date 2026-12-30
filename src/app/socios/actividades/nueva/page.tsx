@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 // componente de servidor. De aquí se lo pasamos al formulario como prop.
 import { getSocios } from "@/lib/discord";
 import FormularioActividad from "@/components/FormularioActividad";
+import Cabecera from "@/components/Cabecera";
 import styles from "../actividades.module.css";
 
 /**
@@ -19,9 +20,7 @@ import styles from "../actividades.module.css";
  */
 export default async function NuevaActividadPage() {
   const session = await auth();
-  const user = session?.user as
-    | { name?: string; isSocio?: boolean; discordId?: string; esJunta?: boolean }
-    | undefined;
+  const user = session?.user;
 
   // Sin sesión -> que inicie desde la home.
   if (!user) {
@@ -38,24 +37,7 @@ export default async function NuevaActividadPage() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <div className={styles.logo}>
-          Asociación<span> VALINOR </span>Elkartea
-        </div>
-        <nav className={styles.nav}>
-          <a href="/socios" className={styles.navLink}>
-            Zona de socios
-          </a>
-          {/* El listado es de la junta: a los demás solo les mostramos la
-              vuelta atrás, para no mandarlos a una URL que les rebotará. */}
-          {user.esJunta && (
-            <a href="/socios/actividades" className={styles.navLink}>
-              Ver actividades
-            </a>
-          )}
-          <span className={styles.user}>{user.name}</span>
-        </nav>
-      </header>
+      <Cabecera href="/socios" a="la zona de socios" user={user} />
 
       <main className={styles.content}>
         <FormularioActividad

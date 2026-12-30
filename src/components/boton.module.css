@@ -1,0 +1,126 @@
+/* Todos los botones de la web (ver claseBoton en boton.ts).
+
+   Cada variante elige su color (--c). Solo la principal y la de Discord van
+   rellenas; el resto usa un fondo tenue, para que haya una acción clara.
+   "Encima" y "pulsado" mezclan --c con el color de texto: oscurecen en modo
+   claro y aclaran en oscuro, sin colores nuevos. */
+
+.boton {
+  --encima: color-mix(in srgb, var(--c) 85%, var(--ui-text));
+  --pulsado: color-mix(in srgb, var(--c) 70%, var(--ui-text));
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.6rem 1.1rem;
+  border: none;
+  border-radius: var(--radius-button);
+  background: color-mix(in srgb, var(--c) 14%, var(--ui-surface));
+  color: var(--c);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, scale 0.2s ease-out;
+}
+.boton:hover {
+  background: color-mix(in srgb, var(--c) 22%, var(--ui-surface));
+  color: var(--encima);
+}
+.boton:active {
+  background: color-mix(in srgb, var(--c) 30%, var(--ui-surface));
+  color: var(--pulsado);
+}
+.boton:focus-visible {
+  outline: 2px solid var(--ui-text);
+  outline-offset: 2px;
+}
+
+.principal,
+.secundario { --c: var(--brand); }
+.exito { --c: var(--status-success); }
+.aviso { --c: var(--status-warning); }
+.peligro { --c: var(--status-danger); }
+
+.boton.principal { background: var(--c); color: var(--on-fill); }
+.boton.principal:hover { background: var(--encima); }
+.boton.principal:active { background: var(--pulsado); }
+
+/* Colores de Discord: iguales en los dos modos. */
+.boton.discord { background: var(--discord); color: var(--on-discord); }
+.boton.discord:is(:hover, :active) { background: var(--discord-hover); }
+
+.ancho { width: 100%; }
+
+.boton svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  fill: currentColor;
+}
+
+/* Solo un icono: cuadrado, mismo alto que los demás. */
+.icono {
+  width: 2.75rem;
+  padding: 0;
+}
+/* Iconos de línea, en vez de rellenos. */
+svg.trazo {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Flecha (Flecha.tsx): avanza hacia donde apunta. Debajo, el movimiento. */
+.boton .flecha {
+  --avance: 1;
+  width: 1rem;
+  height: 1rem;
+  transition: transform 0.2s ease-out;
+}
+.icono.boton .flecha { width: 1.25rem; height: 1.25rem; }
+.boton .atras { --avance: -1; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Se hunde rápido y vuelve más despacio. Los de todo el ancho encogen
+     menos: el mismo porcentaje en ellos son muchos más píxeles. */
+  .boton:active:not(:disabled) {
+    scale: 0.97;
+    transition-duration: 0.15s, 0.15s, 0.08s;
+  }
+  .ancho.boton:active:not(:disabled) { scale: 0.985; }
+
+  /* Solo con ratón: en táctil el "encima" se queda pegado tras tocar. */
+  @media (hover: hover) {
+    .boton:hover .flecha { transform: translateX(calc(var(--avance) * 3px)); }
+  }
+  .boton:active .flecha {
+    transform: translateX(calc(var(--avance) * 6px));
+    transition-duration: 0.08s;
+  }
+}
+
+/* Cargando conserva su color; solo lo realmente desactivado se apaga. */
+.boton.boton:disabled:not([aria-busy="true"]) {
+  background: var(--ui-surface-alt);
+  color: var(--ui-text-muted);
+  cursor: not-allowed;
+}
+.boton[aria-busy="true"] { cursor: progress; }
+.boton[aria-busy="true"]::before {
+  content: "";
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  corner-shape: round;
+  animation: girar 0.8s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .boton[aria-busy="true"]::before { animation-duration: 3s; }
+}
