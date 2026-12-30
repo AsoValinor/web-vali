@@ -138,6 +138,7 @@ src/
 
   components/              ← piezas comunes; solo llevan "use client" las que lo necesitan
     Hecho.tsx              ← confirmación cuando un formulario se ha guardado
+    HistorialActividades.tsx ← el histórico de la junta, por meses
     CampoDni.tsx           ← el DNI/NIE por huecos, con aviso al completarlo
     FormularioSocio.tsx / FormularioActividad.tsx / FormularioInvitado.tsx
     FormularioReserva.tsx / TarjetaAdmision.tsx / BotonCancelarReserva.tsx

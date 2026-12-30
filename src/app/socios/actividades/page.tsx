@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { TIPOS_ACTIVIDAD } from "@/lib/validaciones";
 import { claseBoton } from "@/components/boton";
 import Cabecera from "@/components/Cabecera";
+import HistorialActividades from "@/components/HistorialActividades";
 import estilosCampo from "@/components/campo.module.css";
 import styles from "./actividades.module.css";
 
@@ -19,11 +20,6 @@ import styles from "./actividades.module.css";
  * `method="GET"`, así que los parámetros llegan en la URL y Next.js los
  * entrega en `searchParams`. Nada de estado en el cliente.
  */
-
-// Etiquetas legibles para cada tipo (para mostrarlas y para el desplegable).
-const ETIQUETAS_TIPO: Record<string, string> = Object.fromEntries(
-  TIPOS_ACTIVIDAD.map((t) => [t.valor, t.etiqueta])
-);
 
 export default async function ActividadesPage({
   searchParams,
@@ -101,14 +97,6 @@ export default async function ActividadesPage({
     // La más reciente arriba.
     orderBy: { fecha: "desc" },
   });
-
-  /** Formatea la fecha como "12 de octubre de 2026". */
-  const fmt = (f: Date) =>
-    new Date(f).toLocaleDateString("es-ES", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
 
   // Para pintar los botones de borrar/quitar filtros sin perder la URL.
   const hayFiltros = !!(tipoFiltrado || desde || hasta);
@@ -213,53 +201,7 @@ export default async function ActividadesPage({
               : "Todavía no hay actividades registradas. Puedes registrar la primera."}
           </p>
         ) : (
-          <ul className={styles.lista}>
-            {actividades.map((a) => (
-              <li key={a.id} className={styles.tarjeta}>
-                <div className={styles.tarjetaCabecera}>
-                  <div>
-                    <h3 className={styles.tarjetaNombre}>{a.nombre}</h3>
-                    <p className={styles.tarjetaFecha}>
-                      {ETIQUETAS_TIPO[a.tipo] ?? a.tipo} · {fmt(a.fecha)}
-                      {a.responsableNombre && (
-                        <>
-                          {" · "}Registrada por{" "}
-                          <strong>{a.responsableNombre}</strong>
-                        </>
-                      )}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Participantes (socios) e invitados (no socios) */}
-                <div className={styles.participantes}>
-                  {a.participantes.length === 0 && a.invitados.length === 0 && (
-                    <p className={styles.sinParticipantes}>
-                      Sin participantes apuntados
-                    </p>
-                  )}
-                  {a.participantes.length > 0 && (
-                    <p>
-                      <span className={styles.participantesLabel}>
-                        Socios ({a.participantes.length})
-                      </span>
-                      {a.participantes.map((p) => p.nombre).join(", ")}
-                    </p>
-                  )}
-                  {/* Con su DNI: quien consulta (la junta) puede
-                      identificarlos. */}
-                  {a.invitados.length > 0 && (
-                    <p>
-                      <span className={styles.participantesLabel}>
-                        Invitados ({a.invitados.length})
-                      </span>
-                      {a.invitados.map((i) => `${i.nombre} (${i.dniNie})`).join(", ")}
-                    </p>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
+          <HistorialActividades actividades={actividades} />
         )}
       </main>
 

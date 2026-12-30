@@ -9,6 +9,7 @@ import BotonInscripcion from "@/components/BotonInscripcion";
 import Carne from "@/components/Carne";
 import Flecha from "@/components/Flecha";
 import Hecho from "@/components/Hecho";
+import HistorialActividades, { type ActividadHistorial } from "@/components/HistorialActividades";
 import Icono from "@/components/Icono";
 import Plazas from "@/components/Plazas";
 import SelectorDia from "@/components/SelectorDia";
@@ -206,6 +207,12 @@ const RESERVAS: ReservaVista[] = [
   { id: "ui-1", nombre: "Catan y café", sala: "MESA_PEQUENA", inicio: 660, fin: 780, participantes: 4, responsable: "Beñat", esMia: false, puedeCancelar: false },
   { id: "ui-2", nombre: "Torneo de Magic", sala: "SALA_GRANDE", inicio: 960, fin: 1200, participantes: 16, responsable: "Itziar", esMia: false, puedeCancelar: false },
   { id: "ui-3", nombre: "La Llamada de Cthulhu", sala: "SALA_PEQUENA", inicio: 1020, fin: 1260, participantes: 6, responsable: "Ainhoa", esMia: true, puedeCancelar: true },
+];
+
+const HISTORIAL: ActividadHistorial[] = [
+  { id: "ui-1", nombre: "Limpieza trimestral", tipo: "LIMPIEZA", fecha: new Date("2026-11-22"), responsableNombre: "Beñat", participantes: [], invitados: [] },
+  { id: "ui-2", nombre: "Tarde de juegos de mesa", tipo: "JUEGOS_MESA", fecha: new Date("2026-11-15"), responsableNombre: "Ainhoa", participantes: [{ nombre: "Ainhoa" }, { nombre: "Beñat" }], invitados: [{ nombre: "Invitado Ejemplo", dniNie: "00000001R" }] },
+  { id: "ui-3", nombre: "Campaña de rol", tipo: "ROL", fecha: new Date("2026-10-31"), responsableNombre: null, participantes: [{ nombre: "Ainhoa" }], invitados: [] },
 ];
 
 export default function UiPage() {
@@ -526,27 +533,8 @@ export default function UiPage() {
           <Muestra titulo="Reservas: calendario" origen="src/components/CalendarioReservas.tsx">
             <CalendarioReservas reservas={RESERVAS} />
           </Muestra>
-          <Muestra titulo="Histórico de actividades" origen="src/app/socios/actividades/page.tsx">
-            <p className={actividades.contador}>2 actividades</p>
-            <ul className={actividades.lista}>
-              <TarjetaActividad nombre="Tarde de juegos de mesa" tipo="JUEGOS_MESA" verbo="Registrada">
-                <div className={actividades.participantes}>
-                  <p>
-                    <span className={actividades.participantesLabel}>Socios (2)</span>
-                    Ainhoa, Beñat
-                  </p>
-                  <p>
-                    <span className={actividades.participantesLabel}>Invitados (1)</span>
-                    Invitado Ejemplo (00000001R)
-                  </p>
-                </div>
-              </TarjetaActividad>
-              <TarjetaActividad nombre="Limpieza trimestral" tipo="LIMPIEZA" verbo="Registrada">
-                <div className={actividades.participantes}>
-                  <p className={actividades.sinParticipantes}>Sin participantes apuntados</p>
-                </div>
-              </TarjetaActividad>
-            </ul>
+          <Muestra titulo="Histórico de actividades" origen="src/components/HistorialActividades.tsx">
+            <HistorialActividades actividades={HISTORIAL} />
           </Muestra>
           <Muestra titulo="Actividades abiertas" origen="src/app/socios/actividades/abiertas/page.tsx" sinUso>
             <ul className={actividades.lista}>
