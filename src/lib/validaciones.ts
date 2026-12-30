@@ -56,33 +56,21 @@ export function validarTextoRequerido(
  * Valida DNI y NIE calculando la letra controladora.
  * DNI:  8 dígitos + letra          -> 12345678A
  * NIE:  X/Y/Z + 7 dígitos + letra  -> X1234567A
+ *
+ * El aviso no dice qué falla: dar la letra buena serviría para inventarse uno.
  */
 export function validarDniNie(valor: string): string | null {
   if (!valor) return "El DNI/NIE es obligatorio.";
   const v = valor.toUpperCase().replace(/\s/g, "");
 
-  const dni = /^(\d{8})([A-Z])$/.exec(v);
-  if (dni) {
-    const letraEsperada = LETRAS_DNI[parseInt(dni[1], 10) % 23];
-    if (dni[2] !== letraEsperada) {
-      return `La letra del DNI no es correcta. Debería terminar en "${letraEsperada}".`;
-    }
-    return null;
-  }
-
-  const nie = /^([XYZ])(\d{7})([A-Z])$/.exec(v);
-  if (nie) {
+  const partes = /^([XYZ]\d{7}|\d{8})([A-Z])$/.exec(v);
+  if (partes) {
     // En el NIE, la X/Y/Z equivale a un dígito al empezar a contar.
-    const prefijo = { X: "0", Y: "1", Z: "2" } as const;
-    const num = parseInt(prefijo[nie[1] as keyof typeof prefijo] + nie[2], 10);
-    const letraEsperada = LETRAS_DNI[num % 23];
-    if (nie[3] !== letraEsperada) {
-      return `La letra del NIE no es correcta. Debería terminar en "${letraEsperada}".`;
-    }
-    return null;
+    const numero = partes[1].replace(/[XYZ]/, (letra) => String("XYZ".indexOf(letra)));
+    if (LETRAS_DNI[parseInt(numero, 10) % 23] === partes[2]) return null;
   }
 
-  return "Formato no válido. Usa 12345678A (DNI) o X1234567A (NIE).";
+  return "El DNI/NIE no es correcto.";
 }
 
 /** Comprueba que sea una fecha real, en el pasado y con la edad mínima. */
@@ -614,7 +602,7 @@ export function parsearDnisInvitados(texto: string): string[] {
 export function validarListaDnis(dnis: string[]): string | null {
   for (const dni of dnis) {
     const error = validarDniNie(dni);
-    if (error) return `El DNI/NIE "${dni}" no es válido. ${error}`;
+    if (error) return `El DNI/NIE "${dni}" no es correcto.`;
   }
   return null;
 }
