@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import {
   etiquetaCortaSala,
   minutosATexto,
@@ -20,7 +21,7 @@ const COLUMNAS: Record<SalaValor, string> = {
 };
 
 /** Alto de una hora, en rem. */
-const ALTO_HORA = 2.75;
+const ALTO_HORA = 3;
 
 /** Las reservas de un día sobre una rejilla de horas y espacios. */
 export default function CalendarioReservas({ reservas }: { reservas: ReservaVista[] }) {
@@ -32,11 +33,16 @@ export default function CalendarioReservas({ reservas }: { reservas: ReservaVist
   // cualquier hora, y con filas más gordas dos reservas seguidas (una hasta
   // las 10:20 y otra desde las 10:20) compartirían fila y se taparían.
   const fila = (minutos: number) => minutos - desde * 60 + 3;
-  const filas = `auto auto repeat(${(hasta - desde) * 60}, ${ALTO_HORA / 60}rem)`;
+  // La última fila es solo para la hora de cierre.
+  const filas = `auto auto repeat(${(hasta - desde) * 60}, ${ALTO_HORA / 60}rem) auto`;
+  const jornada = `3 / ${fila(hasta * 60)}`;
 
   return (
-    <div className={styles.calendario} style={{ gridTemplateRows: filas }}>
-      <span className={styles.sala} style={{ gridArea: "1 / 2 / 2 / 3" }}>
+    <div
+      className={styles.calendario}
+      style={{ gridTemplateRows: filas, "--hora": `${ALTO_HORA}rem` } as CSSProperties}
+    >
+      <span className={styles.sala} style={{ gridArea: "1 / 2 / 3 / 3" }}>
         Sala pequeña
       </span>
       <span className={styles.sala} style={{ gridArea: "1 / 3 / 2 / 5" }}>
@@ -49,15 +55,23 @@ export default function CalendarioReservas({ reservas }: { reservas: ReservaVist
         Mesa pequeña
       </span>
 
-      {/* Una línea por hora, con su etiqueta. */}
-      {Array.from({ length: hasta - desde }, (_, i) => (
+      {/* Un carril por sala, con sus líneas de hora. */}
+      <span className={styles.carril} style={{ gridColumn: "2 / 3", gridRow: jornada }} />
+      <span
+        className={`${styles.carril} ${styles.conMesas}`}
+        style={{ gridColumn: "3 / 5", gridRow: jornada }}
+      />
+
+      {/* Cada hora, a la altura de su línea; la de cierre también. Sin los
+          minutos: son siempre en punto y así las salas ganan ancho. */}
+      {Array.from({ length: hasta - desde + 1 }, (_, i) => (
         <span
           key={i}
-          className={styles.linea}
-          style={{ gridRow: `${fila((desde + i) * 60)} / span 60` }}
+          className={styles.hora}
+          style={{ gridRow: fila((desde + i) * 60) }}
           aria-hidden="true"
         >
-          {minutosATexto((desde + i) * 60)}
+          {desde + i}
         </span>
       ))}
 
