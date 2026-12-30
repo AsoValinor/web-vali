@@ -1,6 +1,8 @@
 .page {
   /* Como la portada: el pie no se mueve al pasar de una a otra. */
   min-height: 100svh;
+  /* Arrastrar el carné hasta abajo no alarga la página ni saca la barra. */
+  overflow: clip;
   display: flex;
   flex-direction: column;
   background: var(--ui-bg);

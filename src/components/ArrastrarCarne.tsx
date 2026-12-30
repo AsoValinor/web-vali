@@ -36,7 +36,7 @@ export default function ArrastrarCarne({
   carne: ReactNode;
   /** Del hueco del carné: lleva el `view-transition-name`. */
   className: string;
-  /** Lo que va debajo. Se mueve con él (ver --arrastre). */
+  /** Lo que va debajo. Se apaga al arrastrarlo (ver --arrastre). */
   children: ReactNode;
 }) {
   const irA = useTransicion();

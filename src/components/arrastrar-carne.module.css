@@ -5,10 +5,16 @@
   display: contents;
   --arrastre: 0;
 }
-.caja > * { translate: 0 calc(var(--arrastre) * 1px); }
-/* Lo de debajo se va apagando. max(): cuenta igual hacia arriba y hacia abajo. */
+/* Solo se mueve el carné, por encima de lo demás. */
+.asa {
+  position: relative;
+  z-index: 1;
+  translate: 0 calc(var(--arrastre) * 1px);
+}
+/* Lo de debajo se queda quieto y se apaga: a los 90px, donde ya se cambia de
+   página, no se ve. max(): cuenta igual hacia arriba y hacia abajo. */
 .caja > :not(.asa) {
-  opacity: calc(1 - max(var(--arrastre), -1 * var(--arrastre)) / 180);
+  opacity: calc(1 - max(var(--arrastre), -1 * var(--arrastre)) / 90);
 }
 /* Si no se ha arrastrado bastante, vuelve a su sitio. Mientras se arrastra, sin
    transición: tiene que ir pegado al dedo. */
