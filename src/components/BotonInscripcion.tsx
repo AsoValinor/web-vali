@@ -40,18 +40,26 @@ export default function BotonInscripcion({
     ESTADO_INICIAL
   );
 
-  // --- Ya está apuntado: el botón es ahora el de QUITARSE --------------
+  // --- Ya está apuntado: el estado es un texto y QUITARSE, un botón ----
   if (apuntado) {
     return (
-      <form action={desapuntarseActividad} className={styles.form}>
-        {/* El id viaja oculto; aunque alguien lo cambie a mano, la action
-            solo lo usa para buscar la actividad: quién se desapunta sale
-            SIEMPRE de la sesión. */}
-        <input type="hidden" name="id" value={actividadId} />
-        <button type="submit" className={claseBoton("exito")}>
-          Apuntado (desapuntarse)
-        </button>
-      </form>
+      <div className={styles.apuntado}>
+        <p className={styles.estado}>
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4 10.5l4 4 8-9" />
+          </svg>
+          Apuntado
+        </p>
+        <form action={desapuntarseActividad} className={styles.form}>
+          {/* El id viaja oculto; aunque alguien lo cambie a mano, la action
+              solo lo usa para buscar la actividad: quién se desapunta sale
+              SIEMPRE de la sesión. */}
+          <input type="hidden" name="id" value={actividadId} />
+          <button type="submit" className={claseBoton("peligro")}>
+            Desapuntarse
+          </button>
+        </form>
+      </div>
     );
   }
 
@@ -75,7 +83,7 @@ export default function BotonInscripcion({
       </form>
 
       {/* Solo se muestran los RECHAZOS: el éxito se ve solo, porque el
-          botón pasa a "Apuntado" y tu nombre aparece en la lista. */}
+          botón deja paso a "Apuntado" y tu nombre aparece en la lista. */}
       {state.mensaje && !state.ok && (
         <p className={styles.aviso} role="alert">
           {state.mensaje}
