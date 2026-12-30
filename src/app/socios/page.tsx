@@ -6,6 +6,7 @@ import { claseBoton } from "@/components/boton";
 import ArrastrarCarne from "@/components/ArrastrarCarne";
 import Carne from "@/components/Carne";
 import Flecha from "@/components/Flecha";
+import EnlaceTransicion from "@/components/EnlaceTransicion";
 import Icono from "@/components/Icono";
 import Cabecera from "@/components/Cabecera";
 import styles from "./socios.module.css";
@@ -67,7 +68,7 @@ export default async function SociosPage() {
   return (
     <div className={styles.page}>
       {/* Sin usuario: su nombre y su tipo de socio ya están en el carné. */}
-      <Cabecera href="/" a="la portada" sinMenu animada />
+      <Cabecera href="/" a="la portada" sinMenu />
 
       <main className={styles.content}>
         <h1 className={styles.oculto}>Zona de socios</h1>
@@ -99,22 +100,22 @@ export default async function SociosPage() {
             </Link>*/}
 
             {/* Cualquier socio puede registrar: por eso no lleva condición. */}
-            <Link href="/socios/actividades/nueva" className={styles.opcion}>
+            <EnlaceTransicion href="/socios/actividades/nueva" prefetch className={styles.opcion}>
               <Icono nombre="actividad" />
               Registrar actividad
-            </Link>
+            </EnlaceTransicion>
 
             {/* Cualquier socio puede dar de alta a personas no socias. El censo
                 completo es cosa de la junta: aquí solo se ofrece el alta. */}
-            <Link href="/socios/invitados" className={styles.opcion}>
+            <EnlaceTransicion href="/socios/invitados" prefetch className={styles.opcion}>
               <Icono nombre="invitado" />
               Registrar invitado
-            </Link>
+            </EnlaceTransicion>
 
-            <Link href="/socios/reservas" className={styles.opcion}>
+            <EnlaceTransicion href="/socios/reservas" className={styles.opcion}>
               <Icono nombre="reserva" />
               Reservar sala
-            </Link>
+            </EnlaceTransicion>
 
             {/* BUSCAR actividades: SOLO para la Junta Directiva. Dos defensas,
                 una delante y otra detrás:
@@ -130,10 +131,10 @@ export default async function SociosPage() {
                 Nunca te fíes SOLO de ocultar el botón: cualquiera puede
                 escribir la dirección directamente. */}
             {user.esJunta && (
-              <Link href="/socios/actividades" className={styles.opcion}>
+              <EnlaceTransicion href="/socios/actividades" className={styles.opcion}>
                 <Icono nombre="buscar" />
                 Buscar actividades
-              </Link>
+              </EnlaceTransicion>
             )}
           </nav>
         </ArrastrarCarne>

@@ -11,6 +11,8 @@
   container-type: size;
   pointer-events: none;
 }
+/* Al cambiar de página se queda quieto, por encima del contenido. */
+:root[data-viaje="pagina"] .hueco { view-transition-name: secciones; }
 
 .caja {
   --giro: cubic-bezier(0.3, 0.9, 0.3, 1);

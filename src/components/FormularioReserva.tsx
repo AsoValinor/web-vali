@@ -10,7 +10,6 @@
 // servidor, así que no se puede reservar a nombre de otro. Al editar,
 // además, la acción comprueba que la reserva sea del que envía.
 import { useActionState } from "react";
-import Link from "next/link";
 import { guardarReserva, modificarReserva } from "@/lib/actions-reservas";
 import type { EstadoReserva } from "@/lib/actions-reservas";
 import { SALAS } from "@/lib/reservas";
@@ -19,6 +18,7 @@ import Flecha from "@/components/Flecha";
 import { claseEnlace } from "@/components/enlace";
 import MasInfo from "@/components/MasInfo";
 import estilosCampo from "./campo.module.css";
+import EnlaceTransicion from "@/components/EnlaceTransicion";
 import styles from "./formulario-reserva.module.css";
 
 // Estado con el que empieza el formulario: sin errores, sin enviar.
@@ -87,10 +87,10 @@ export default function FormularioReserva({
           </h2>
           <p className={styles.successText}>{state.mensaje}</p>
           <div className={styles.successAcciones}>
-            <Link href="/socios/reservas" className={claseBoton("secundario")}>
+            <EnlaceTransicion href="/socios/reservas" className={claseBoton("secundario")}>
               Ver las reservas del día
               <Flecha />
-            </Link>
+            </EnlaceTransicion>
             {/* <a> normal a propósito: al recargar la página entera vuelve
                 a montarse el formulario con estado limpio (con un Link a
                 la misma URL React no lo desmontaría). */}
@@ -143,9 +143,9 @@ export default function FormularioReserva({
           <li>Una reserva puede empezar a la misma hora a la que acaba otra.</li>
           <li>Si el hueco ya está ocupado, te avisamos y no se guarda nada.</li>
           <li>
-            <Link href="/socios/reservas" className={claseEnlace}>
+            <EnlaceTransicion href="/socios/reservas" className={claseEnlace}>
               Consulta qué está ocupado
-            </Link>
+            </EnlaceTransicion>
           </li>
         </MasInfo>
       </div>

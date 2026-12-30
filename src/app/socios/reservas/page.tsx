@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -15,6 +14,7 @@ import SelectorDia from "@/components/SelectorDia";
 import Cabecera from "@/components/Cabecera";
 import CalendarioReservas from "@/components/CalendarioReservas";
 import CambioVista from "@/components/CambioVista";
+import EnlaceTransicion from "@/components/EnlaceTransicion";
 import styles from "./reservas.module.css";
 
 /**
@@ -97,9 +97,9 @@ export default async function ReservasPage({
       <main className={styles.content}>
         <div className={styles.cabecera}>
           <h1 className={styles.title}>Reservas</h1>
-          <Link href="/socios/reservas/nueva" className={claseBoton("principal")}>
+          <EnlaceTransicion href="/socios/reservas/nueva" prefetch className={claseBoton("principal")}>
             Reservar
-          </Link>
+          </EnlaceTransicion>
         </div>
 
         <SelectorDia

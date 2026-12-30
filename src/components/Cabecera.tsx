@@ -1,4 +1,5 @@
 import type { Session } from "next-auth";
+import Llegada from "@/components/Llegada";
 import Menu from "@/components/Menu";
 import Usuario from "@/components/Usuario";
 import Volver from "@/components/Volver";
@@ -16,7 +17,6 @@ export default function Cabecera({
   a,
   user,
   sinMenu = false,
-  animada = false,
 }: {
   /** Página de la que cuelga la actual, y su nombre (ver Volver). */
   href: string;
@@ -25,12 +25,11 @@ export default function Cabecera({
   user?: Session["user"];
   /** Para /socios, que ya es un menú, y /no-socio, que no da acceso. */
   sinMenu?: boolean;
-  /** Para /socios: al volver, el carné viaja hasta la portada. */
-  animada?: boolean;
 }) {
   return (
     <header className={styles.header}>
-      <Volver href={href} a={a} animado={animada} />
+      <Llegada />
+      <Volver href={href} a={a} />
       {user && (
         <Usuario
           nombre={user.name ?? undefined}

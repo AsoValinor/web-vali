@@ -3,10 +3,10 @@
 // Componente de cliente por el ESTADO de abierto/cerrado, por los avisos de
 // "han tocado fuera" y Escape, y por usePathname (para marcar en qué página
 // estás).
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Icono, { type NombreIcono } from "@/components/Icono";
+import EnlaceTransicion from "@/components/EnlaceTransicion";
 import styles from "./menu.module.css";
 
 const ENLACES: { href: string; texto: string; icono: NombreIcono; junta?: boolean }[] = [
@@ -75,7 +75,7 @@ export default function Menu({ esJunta = false }: { esJunta?: boolean }) {
         {/* inert: cerrado, no se puede llegar a los enlaces con el teclado. */}
         <div className={styles.enlaces} inert={!abierto}>
           {enlaces.map(({ href, texto, icono }) => (
-            <Link
+            <EnlaceTransicion
               key={href}
               href={href}
               className={styles.enlace}
@@ -84,7 +84,7 @@ export default function Menu({ esJunta = false }: { esJunta?: boolean }) {
             >
               <Icono nombre={icono} />
               {texto}
-            </Link>
+            </EnlaceTransicion>
           ))}
         </div>
       </nav>

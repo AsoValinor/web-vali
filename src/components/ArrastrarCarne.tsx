@@ -2,7 +2,7 @@
 
 // Componente de cliente porque sigue al dedo (o al ratón) mientras se arrastra.
 import { useRef, type MouseEvent, type PointerEvent, type ReactNode } from "react";
-import { useLlegada, useTransicion } from "@/components/useTransicion";
+import { useTransicion } from "@/components/useTransicion";
 import styles from "./arrastrar-carne.module.css";
 
 /** Menos de esto es un toque, no un arrastre. */
@@ -40,7 +40,6 @@ export default function ArrastrarCarne({
   children: ReactNode;
 }) {
   const irA = useTransicion();
-  useLlegada(href);
   const caja = useRef<HTMLDivElement>(null);
   /** Dónde y cuándo empezó el gesto. null = no hay ninguno. */
   const inicio = useRef<{ y: number; hora: number } | null>(null);

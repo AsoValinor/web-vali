@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { claseBoton } from "@/components/boton";
 import EnlaceTransicion from "@/components/EnlaceTransicion";
 import Flecha from "@/components/Flecha";
@@ -11,23 +10,21 @@ import Flecha from "@/components/Flecha";
 export default function Volver({
   href,
   a,
-  animado = false,
 }: {
   href: string;
   a: string;
-  /** Solo de /socios a la portada (ver EnlaceTransicion). */
-  animado?: boolean;
 }) {
-  const Enlace = animado ? EnlaceTransicion : Link;
-
   return (
-    <Enlace
+    <EnlaceTransicion
       href={href}
+      // Más abajo de /socios se vuelve a listados: sin descargar antes, para
+      // que no salgan con datos viejos.
+      prefetch={href.startsWith("/socios/") ? undefined : true}
       className={claseBoton("secundario", { icono: true })}
       aria-label={`Volver a ${a}`}
       title={`Volver a ${a}`}
     >
       <Flecha atras />
-    </Enlace>
+    </EnlaceTransicion>
   );
 }

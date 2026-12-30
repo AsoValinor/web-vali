@@ -139,8 +139,9 @@ src/
   components/              ← piezas comunes; solo llevan "use client" las que lo necesitan
     FormularioSocio.tsx / FormularioActividad.tsx / FormularioInvitado.tsx
     FormularioReserva.tsx / TarjetaAdmision.tsx / BotonCancelarReserva.tsx
-    EnlaceTransicion.tsx / ArrastrarCarne.tsx ← el carné viaja entre la portada y /socios,
-                             al pulsar o al arrastrarlo (useTransicion.ts)
+    EnlaceTransicion.tsx / Llegada.tsx ← cambio de página animado: el enlace y la página
+                             a la que se llega (useTransicion.ts)
+    ArrastrarCarne.tsx     ← el carné se arrastra entre la portada y /socios
     Cabecera.tsx           ← volver + usuario + menú flotante (Volver, Usuario, Menu)
     SelectorDia.tsx / CambioVista.tsx       ← día y vista de las reservas
     AgendaReservas.tsx / CalendarioReservas.tsx ← las dos vistas del día

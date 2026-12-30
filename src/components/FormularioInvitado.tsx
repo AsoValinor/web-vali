@@ -7,13 +7,13 @@
 // A diferencia de la lista de socios (que sale de Discord), aquí NO se
 // muestra a nadie: el invitado se identifica escribiendo su DNI/NIE.
 import { useState, useActionState } from "react";
-import Link from "next/link";
 import { guardarInvitado } from "@/lib/actions-invitados";
 import type { EstadoInvitado } from "@/lib/actions-invitados";
 import { GENEROS_INVITADO } from "@/lib/validaciones";
 import { claseBoton } from "@/components/boton";
 import MasInfo from "@/components/MasInfo";
 import estilosCampo from "./campo.module.css";
+import EnlaceTransicion from "@/components/EnlaceTransicion";
 import styles from "./formulario-invitado.module.css";
 
 // Estado con el que empieza el formulario: sin errores, sin enviar.
@@ -57,9 +57,9 @@ function FormularioInterno({ alRegistrarOtro }: { alRegistrarOtro: () => void })
             <button type="button" className={claseBoton("principal")} onClick={alRegistrarOtro}>
               Registrar otro invitado
             </button>
-            <Link href="/socios" className={claseBoton("secundario")}>
+            <EnlaceTransicion href="/socios" prefetch className={claseBoton("secundario")}>
               Volver a la zona de socios
-            </Link>
+            </EnlaceTransicion>
           </div>
         </div>
       </section>

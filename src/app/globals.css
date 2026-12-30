@@ -112,10 +112,15 @@
 :root[data-theme="dark"] { color-scheme: dark; }
 
 /* ============================================================
-   TRANSICIÓN entre la portada y /socios (useTransicion.ts).
-   El carné viaja solo, porque se llama igual en las dos páginas; aquí se le
-   da el ritmo y se hacen subir las opciones. Está aquí y no en
-   un módulo porque ::view-transition-* cuelga de <html>.
+   TRANSICIONES entre páginas (useTransicion.ts). `data-viaje` dice cuál toca,
+   y cada una da nombre solo a las piezas que mueve:
+
+   - "carne": entre la portada y /socios. El carné viaja solo, porque se llama
+     igual en las dos.
+   - "pagina": en el resto. La cabecera y el menú se quedan quietos y el
+     contenido se funde.
+
+   Está aquí y no en un módulo porque ::view-transition-* cuelga de <html>.
    ============================================================ */
 /* La curva arranca a velocidad normal: si sale disparada, al primer fotograma
    que falte en un móvil el carné parece dar un salto. */
@@ -142,6 +147,18 @@
 }
 @keyframes entrar-aparece {
   from { opacity: 0; }
+}
+
+/* Las páginas de "pagina". Primero se va lo viejo y luego llega lo nuevo: dos
+   formularios fundidos a la vez no se leen. */
+:root[data-viaje="pagina"] main { view-transition-name: contenido; }
+::view-transition-group(contenido) { animation: none; }
+::view-transition-old(contenido),
+::view-transition-old(inicio) { animation: entrar-aparece 0.12s ease-out reverse both; }
+::view-transition-new(contenido),
+::view-transition-new(inicio) { animation: contenido-llega 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s both; }
+@keyframes contenido-llega {
+  from { transform: translateY(0.75rem); opacity: 0; }
 }
 
 /* El hueco de la barra de desplazamiento siempre reservado: si no, al pasar de

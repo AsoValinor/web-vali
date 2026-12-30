@@ -53,16 +53,18 @@
   margin: 0 auto;
   padding: var(--space-sm) var(--space-md) var(--space-xl);
 }
+/* Con otro nombre que los formularios: no miden igual (ver globals.css). */
+:root[data-viaje="pagina"] .content { view-transition-name: inicio; }
 /* Mismo nombre que en la portada: al ir de una a otra, el carné viaja. */
-.carne { view-transition-name: carne; }
+:root[data-viaje="carne"] .carne { view-transition-name: carne; }
 .menu {
   margin-top: var(--space-lg);
   padding: var(--space-sm);
   border: 1px solid var(--ui-border);
   border-radius: var(--radius-card);
   background: var(--ui-surface);
-  view-transition-name: opciones;
 }
+:root[data-viaje="carne"] .menu { view-transition-name: opciones; }
 
 /* Icono y nombre, nada más. */
 .opcion {

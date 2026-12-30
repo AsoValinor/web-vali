@@ -1,7 +1,7 @@
-import Link from "next/link";
 import type { ReservaVista } from "@/lib/reservas";
 import BotonCancelarReserva from "@/components/BotonCancelarReserva";
 import { claseBoton } from "@/components/boton";
+import EnlaceTransicion from "@/components/EnlaceTransicion";
 import styles from "./listado-reservas.module.css";
 
 /**
@@ -15,12 +15,12 @@ export default function AccionesReserva({ reserva }: { reserva: ReservaVista }) 
   return (
     <div className={styles.acciones}>
       {reserva.esMia && (
-        <Link
+        <EnlaceTransicion
           href={`/socios/reservas/editar/${reserva.id}`}
           className={claseBoton("secundario")}
         >
           Modificar
-        </Link>
+        </EnlaceTransicion>
       )}
       {reserva.puedeCancelar && (
         <BotonCancelarReserva id={reserva.id} nombre={reserva.nombre} />

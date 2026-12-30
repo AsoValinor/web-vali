@@ -27,13 +27,15 @@
   gap: 1.5rem;
   padding: 1.5rem 1rem 2rem;
 }
+/* Con otro nombre que los formularios: no miden igual (ver globals.css). */
+:root[data-viaje="pagina"] .content { view-transition-name: inicio; }
 /* Mismo nombre que en /socios: al ir de una a otra, el carné viaja. */
 .carne {
   display: flex;
   justify-content: center;
   width: min(100%, 25rem);
-  view-transition-name: carne;
 }
+:root[data-viaje="carne"] .carne { view-transition-name: carne; }
 .mensaje {
   display: flex;
   flex-direction: column;
@@ -43,7 +45,7 @@
   text-align: center;
 }
 /* Solo el socio: su botón se turna con las opciones de /socios (globals.css). */
-.soloCarne .mensaje { view-transition-name: entrar; }
+:root[data-viaje="carne"] .soloCarne .mensaje { view-transition-name: entrar; }
 .title { font-size: var(--text-xl); font-weight: var(--weight-bold); }
 .text { margin: 0.5rem 0 1.25rem; color: var(--ui-text-muted); }
 

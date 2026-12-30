@@ -7,6 +7,7 @@ import Carne from "@/components/Carne";
 import EnlaceTransicion from "@/components/EnlaceTransicion";
 import Flecha from "@/components/Flecha";
 import Icono from "@/components/Icono";
+import Llegada from "@/components/Llegada";
 import { claseBoton } from "@/components/boton";
 import styles from "./page.module.css";
 
@@ -60,7 +61,7 @@ export default async function Home() {
           {/* El carné ya lo dice todo; el título queda para lectores
               de pantalla. */}
           <h1 className={styles.oculto}>Tu carné de socio</h1>
-          <EnlaceTransicion href="/socios" className={claseBoton("principal")}>
+          <EnlaceTransicion href="/socios" prefetch className={claseBoton("principal")}>
             Ir a la zona de socios
             <Flecha />
           </EnlaceTransicion>
@@ -83,6 +84,7 @@ export default async function Home() {
 
   return (
     <div className={styles.page}>
+      <Llegada />
       {user && (
         <form action={signOutAction} className={styles.salir}>
           <button
