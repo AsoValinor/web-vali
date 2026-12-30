@@ -27,10 +27,6 @@ export function useTransicion() {
       return;
     }
 
-    // Desde aquí el carné llega viajando: ya no hace falta su entrada
-    // (ver "sacar" en carne.module.css).
-    document.documentElement.dataset.navegado = "";
-
     const transicion = document.startViewTransition(
       () =>
         new Promise<void>((listo) => {

@@ -81,14 +81,13 @@
 }
 .avatar { flex-shrink: 0; border-radius: 50%; }
 
-/* Entra una vez, como al sacar el pase de la cartera. */
+/* Entra una vez, al cargar la web, como al sacar el pase de la cartera. Entre
+   páginas no se repite (ver CarneAnimado.tsx). */
 @media (prefers-reduced-motion: no-preference) {
   .activo { animation: sacar 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
   @keyframes sacar {
     from { transform: translateY(2.5rem); opacity: 0; }
   }
-  /* Entre la portada y /socios ya viaja solo (ver useTransicion.ts). */
-  :root[data-navegado] .activo { animation: none; }
 
   /* Movimiento de los dibujos, en unidades del SVG (856 = todo el ancho). */
 

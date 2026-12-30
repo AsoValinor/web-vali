@@ -1,4 +1,5 @@
 import Image from "next/image";
+import CarneAnimado from "./CarneAnimado";
 import Escudo from "./Escudo";
 import FondoCarne, { type Diseno } from "./FondoCarne";
 import HoloCarne from "./HoloCarne";
@@ -35,7 +36,7 @@ export default function Carne({
         : "socio";
 
   return (
-    <div
+    <CarneAnimado
       className={
         diseno
           ? `${styles.carne} ${styles.activo} ${styles[diseno]}`
@@ -58,6 +59,6 @@ export default function Carne({
         )}
         <p className={styles.nombre}>{nombre ?? "Tu nombre"}</p>
       </div>
-    </div>
+    </CarneAnimado>
   );
 }

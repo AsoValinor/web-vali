@@ -146,6 +146,7 @@ src/
     AgendaReservas.tsx / CalendarioReservas.tsx ← las dos vistas del día
     Carne.tsx              ← el carné de la portada
     FondoCarne.tsx / HoloCarne.tsx ← su dibujo y su brillo (sensor del móvil)
+    CarneAnimado.tsx       ← su caja: el dibujo no se reinicia al cambiar de página
     MasInfo.tsx / Plazas.tsx / Icono.tsx / Flecha.tsx / Escudo.tsx
     boton.ts / enlace.ts   ← clases de botones y enlaces
     *.module.css           ← estilos de cada componente

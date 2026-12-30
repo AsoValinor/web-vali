@@ -3,7 +3,7 @@
 // Componente de cliente porque el brillo sigue al SENSOR de movimiento del
 // móvil, que solo existe en el navegador. Sin sensor (ordenador), sin permiso
 // o con "reducir movimiento" no pinta nada: queda el carné de siempre.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Icono from "@/components/Icono";
 import {
   ajustarReposo,
@@ -22,6 +22,13 @@ type SensorConPermiso = typeof DeviceOrientationEvent & {
 const SUAVIZADO = 0.15;
 
 /**
+ * Dónde se quedó la luz. Fuera del componente a propósito: el carné se crea de
+ * nuevo en cada página, y así al volver el brillo sigue encendido y en su sitio.
+ * null = el sensor no ha dado ninguna lectura en esta visita.
+ */
+let ultimo: { luz: { x: number; y: number }; reposo: Inclinacion } | null = null;
+
+/**
  * Brillo de nácar del carné. Va por debajo del texto, para que el nombre se
  * lea siempre.
  *
@@ -29,7 +36,8 @@ const SUAVIZADO = 0.15;
  */
 export default function HoloCarne() {
   const capa = useRef<HTMLDivElement>(null);
-  const [activo, setActivo] = useState(false);
+  const [inicial] = useState(() => ultimo);
+  const [activo, setActivo] = useState(inicial !== null);
   const [faltaPermiso, setFaltaPermiso] = useState(false);
 
   useEffect(() => {
@@ -38,8 +46,8 @@ export default function HoloCarne() {
     const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!esMovil || sinMovimiento || !("DeviceOrientationEvent" in window)) return;
 
-    let reposo: Inclinacion | null = null;
-    let luz = { x: 50, y: 50 };
+    let reposo = ultimo?.reposo ?? null;
+    let luz = ultimo?.luz ?? { x: 50, y: 50 };
 
     const mover = (e: DeviceOrientationEvent) => {
       // Sin sensor, algunos navegadores avisan una vez con los ángulos vacíos.
@@ -53,6 +61,7 @@ export default function HoloCarne() {
         x: luz.x + (destino.x - luz.x) * SUAVIZADO,
         y: luz.y + (destino.y - luz.y) * SUAVIZADO,
       };
+      ultimo = { luz, reposo };
       // Directo al estilo y no al estado: llega unas 60 veces por segundo y
       // React no tiene nada que volver a pintar.
       capa.current?.style.setProperty("--x", luz.x.toFixed(1));
@@ -92,6 +101,7 @@ export default function HoloCarne() {
       <div
         ref={capa}
         className={`${styles.holo} ${activo ? styles.activo : ""}`}
+        style={inicial ? ({ "--x": inicial.luz.x, "--y": inicial.luz.y } as CSSProperties) : undefined}
         aria-hidden="true"
       />
       {faltaPermiso && !activo && (
