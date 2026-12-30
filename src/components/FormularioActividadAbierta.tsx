@@ -19,6 +19,7 @@ import type { EstadoActividad } from "@/lib/actions-actividades";
 import { TIPOS_ACTIVIDAD } from "@/lib/validaciones";
 import { claseBoton } from "@/components/boton";
 import Flecha from "@/components/Flecha";
+import Hecho from "@/components/Hecho";
 import MasInfo from "@/components/MasInfo";
 import estilosCampo from "./campo.module.css";
 import styles from "./formulario-actividad.module.css";
@@ -57,18 +58,19 @@ export default function FormularioActividadAbierta({
   // aquí debajo se ha refrescado con la actividad recién creada.
   if (state.ok) {
     return (
-      <section className={styles.wrapper} aria-live="polite">
-        <div className={styles.success}>
-          <h2 className={styles.successTitle}>Actividad creada</h2>
-          <p className={styles.successText}>{state.mensaje}</p>
-          <div className={styles.successAcciones}>
-            <Link className={claseBoton("principal")} href="/socios/actividades/abiertas">
-              Ver las actividades abiertas
-              <Flecha />
-            </Link>
-          </div>
-        </div>
-      </section>
+      <Hecho
+        titulo="Actividad creada"
+        nombre={state.valores?.nombre}
+        dia={state.valores?.fecha}
+        acciones={
+          <Link className={claseBoton("principal")} href="/socios/actividades/abiertas">
+            Ver las actividades abiertas
+            <Flecha />
+          </Link>
+        }
+      >
+        Ya se puede apuntar el resto de socios.
+      </Hecho>
     );
   }
 

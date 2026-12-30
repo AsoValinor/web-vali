@@ -78,8 +78,6 @@
   margin: 0 0 var(--space-lg);
 }
 
-/* --- Botón ------------------------------------------------------------ */
-
 /* Letra pequeña bajo el botón: expectation management ("la revisará la
    junta"), sin robar protagonismo a la acción. */
 .note {
@@ -87,31 +85,6 @@
   color: var(--ui-text-muted);
   text-align: center;
   margin: var(--space-md) 0 0;
-}
-
-/* --- Confirmación ------------------------------------------------------ */
-
-/* Tras un envío correcto el formulario se sustituye por este panel
-   verde: mismo ancho que la tarjeta para que no haya salto de layout,
-   y centrado porque ya no hay campos que leer. */
-.success {
-  background: var(--status-success-soft);
-  border: 1px solid var(--status-success);
-  border-radius: var(--radius-card);
-  padding: var(--space-xl) var(--space-page);
-  text-align: center;
-}
-
-.successTitle {
-  font-size: var(--text-xl);
-  font-weight: var(--weight-bold);
-  color: var(--ui-text);
-  margin-bottom: var(--space-sm);
-}
-
-.successText {
-  color: var(--ui-text);
-  margin: 0;
 }
 
 /* --- Móvil ------------------------------------------------------------ */

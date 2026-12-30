@@ -15,6 +15,8 @@ import { TIPOS_ACTIVIDAD } from "@/lib/validaciones";
 import type { SocioDiscord } from "@/lib/discord";
 import { claseBoton } from "@/components/boton";
 import { claseEnlace } from "@/components/enlace";
+import EnlaceTransicion from "@/components/EnlaceTransicion";
+import Hecho from "@/components/Hecho";
 import MasInfo from "@/components/MasInfo";
 import estilosCampo from "./campo.module.css";
 import styles from "./formulario-actividad.module.css";
@@ -67,12 +69,23 @@ export default function FormularioActividad({
   // Si ya está guardada, mostramos solo la confirmación.
   if (state.ok) {
     return (
-      <section className={styles.wrapper} aria-live="polite">
-        <div className={styles.success}>
-          <h2 className={styles.successTitle}>Actividad registrada</h2>
-          <p className={styles.successText}>{state.mensaje}</p>
-        </div>
-      </section>
+      <Hecho
+        titulo="Actividad registrada"
+        nombre={state.valores?.nombre}
+        dia={state.valores?.fecha}
+        acciones={
+          <>
+            <EnlaceTransicion href="/socios" prefetch className={claseBoton("principal")}>
+              Volver a la zona de socios
+            </EnlaceTransicion>
+            {/* <a> y no Link: recargar deja el formulario limpio
+                (ver FormularioReserva). */}
+            <a href="/socios/actividades/nueva" className={claseBoton("secundario")}>
+              Registrar otra
+            </a>
+          </>
+        }
+      />
     );
   }
 

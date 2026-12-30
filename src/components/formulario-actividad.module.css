@@ -147,32 +147,6 @@
   margin-left: auto;
 }
 
-/* --- Botón ------------------------------------------------------------ */
-
-/* --- Confirmación ------------------------------------------------------ */
-
-/* Éxito: el formulario se sustituye por este panel verde centrado;
-   mismo ancho que la tarjeta para que no salte el layout. */
-.success {
-  background: var(--status-success-soft);
-  border: 1px solid var(--status-success);
-  border-radius: var(--radius-card);
-  padding: var(--space-xl) var(--space-page);
-  text-align: center;
-}
-
-.successTitle {
-  font-size: var(--text-xl);
-  font-weight: var(--weight-bold);
-  color: var(--ui-text);
-  margin-bottom: var(--space-sm);
-}
-
-.successText {
-  color: var(--ui-text);
-  margin: 0;
-}
-
 /* --- Móvil ------------------------------------------------------------ */
 
 /* Móvil: columna única y menos relleno; la lista de socios pasa a una
@@ -181,8 +155,4 @@
   .row {
     grid-template-columns: 1fr;
   }
-}
-
-.successAcciones {
-  margin-top: var(--space-lg);
 }

@@ -12,9 +12,10 @@
 import { useActionState } from "react";
 import { guardarReserva, modificarReserva } from "@/lib/actions-reservas";
 import type { EstadoReserva } from "@/lib/actions-reservas";
-import { SALAS } from "@/lib/reservas";
+import { SALAS, etiquetaCortaSala, type SalaValor } from "@/lib/reservas";
 import { claseBoton } from "@/components/boton";
 import Flecha from "@/components/Flecha";
+import Hecho from "@/components/Hecho";
 import { claseEnlace } from "@/components/enlace";
 import MasInfo from "@/components/MasInfo";
 import estilosCampo from "./campo.module.css";
@@ -79,15 +80,18 @@ export default function FormularioReserva({
 
   // Si ya está guardada, mostramos solo la confirmación.
   if (state.ok) {
+    const { nombre, dia, inicio, fin, sala } = state.valores ?? {};
     return (
-      <section className={styles.wrapper} aria-live="polite">
-        <div className={styles.success}>
-          <h2 className={styles.successTitle}>
-            {modoEdicion ? "Cambios guardados" : "Reserva hecha"}
-          </h2>
-          <p className={styles.successText}>{state.mensaje}</p>
-          <div className={styles.successAcciones}>
-            <EnlaceTransicion href="/socios/reservas" className={claseBoton("secundario")}>
+      <Hecho
+        titulo={modoEdicion ? "Cambios guardados" : "Reserva hecha"}
+        nombre={nombre}
+        dia={dia}
+        acciones={
+          <>
+            <EnlaceTransicion
+              href={`/socios/reservas?dia=${dia}`}
+              className={claseBoton("principal")}
+            >
               Ver las reservas del día
               <Flecha />
             </EnlaceTransicion>
@@ -104,9 +108,11 @@ export default function FormularioReserva({
             >
               {modoEdicion ? "Seguir modificando" : "Reservar otro hueco"}
             </a>
-          </div>
-        </div>
-      </section>
+          </>
+        }
+      >
+        {inicio} – {fin} · {etiquetaCortaSala(sala as SalaValor)}
+      </Hecho>
     );
   }
 

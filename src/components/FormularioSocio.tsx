@@ -9,6 +9,7 @@ import type { EstadoFormulario } from "@/lib/actions";
 import { TIPOS_SOCIO } from "@/lib/validaciones";
 import { claseBoton } from "@/components/boton";
 import CampoDni from "@/components/CampoDni";
+import Hecho from "@/components/Hecho";
 import MasInfo from "@/components/MasInfo";
 import estilosCampo from "./campo.module.css";
 import styles from "./formulario-socio.module.css";
@@ -48,16 +49,11 @@ export default function FormularioSocio({ discordNombre }: { discordNombre?: str
   );
 
   // Si ya está enviada y aceptada, mostramos solo la confirmación.
-  // `aria-live="polite"`: los lectores de pantalla anuncian el cambio
-  // sin interrumpir lo que estuviera leyendo.
   if (state.ok) {
     return (
-      <section className={styles.wrapper} aria-live="polite">
-        <div className={styles.success}>
-          <h2 className={styles.successTitle}>Solicitud enviada</h2>
-          <p className={styles.successText}>{state.mensaje}</p>
-        </div>
-      </section>
+      <Hecho titulo="Solicitud enviada">
+        La junta la revisará y se pondrá en contacto contigo por Discord.
+      </Hecho>
     );
   }
 

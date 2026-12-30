@@ -137,6 +137,7 @@ src/
       admisiones/page.tsx  ← panel de votación
 
   components/              ← piezas comunes; solo llevan "use client" las que lo necesitan
+    Hecho.tsx              ← confirmación cuando un formulario se ha guardado
     CampoDni.tsx           ← el DNI/NIE por huecos, con aviso al completarlo
     FormularioSocio.tsx / FormularioActividad.tsx / FormularioInvitado.tsx
     FormularioReserva.tsx / TarjetaAdmision.tsx / BotonCancelarReserva.tsx

@@ -12,6 +12,7 @@ import type { EstadoInvitado } from "@/lib/actions-invitados";
 import { GENEROS_INVITADO } from "@/lib/validaciones";
 import { claseBoton } from "@/components/boton";
 import CampoDni from "@/components/CampoDni";
+import Hecho from "@/components/Hecho";
 import MasInfo from "@/components/MasInfo";
 import estilosCampo from "./campo.module.css";
 import EnlaceTransicion from "@/components/EnlaceTransicion";
@@ -49,21 +50,24 @@ function FormularioInterno({ alRegistrarOtro }: { alRegistrarOtro: () => void })
 
   // Si ya está guardado, mostramos solo la confirmación.
   if (state.ok) {
+    // Sin el DNI/NIE: es un dato personal y aquí no hace falta.
     return (
-      <section className={styles.wrapper} aria-live="polite">
-        <div className={styles.success}>
-          <h2 className={styles.successTitle}>Invitado registrado</h2>
-          <p className={styles.successText}>{state.mensaje}</p>
-          <div className={styles.successAcciones}>
-            <button type="button" className={claseBoton("principal")} onClick={alRegistrarOtro}>
-              Registrar otro invitado
-            </button>
-            <EnlaceTransicion href="/socios" prefetch className={claseBoton("secundario")}>
+      <Hecho
+        titulo="Invitado registrado"
+        nombre={state.valores?.nombreCompleto}
+        acciones={
+          <>
+            <EnlaceTransicion href="/socios" prefetch className={claseBoton("principal")}>
               Volver a la zona de socios
             </EnlaceTransicion>
-          </div>
-        </div>
-      </section>
+            <button type="button" className={claseBoton("secundario")} onClick={alRegistrarOtro}>
+              Registrar otro invitado
+            </button>
+          </>
+        }
+      >
+        Para apuntarlo a una actividad, escribe su DNI/NIE.
+      </Hecho>
     );
   }
 

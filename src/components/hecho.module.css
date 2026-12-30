@@ -1,0 +1,67 @@
+/* Confirmación de los formularios (Hecho.tsx). */
+
+.hecho {
+  position: relative;
+  width: 100%;
+  max-width: 25rem;
+  margin: 0 auto;
+  /* Arriba, sitio para el sello. */
+  padding-top: 3.5rem;
+  text-align: center;
+}
+
+.visto {
+  display: block;
+  width: 4rem;
+  height: 4rem;
+  margin: 0 auto var(--space-md);
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.visto path { stroke-dasharray: 1; }
+
+/* Estampado en la esquina, algo torcido y sin tinta de sobra. */
+.sello {
+  position: absolute;
+  top: 0;
+  right: 0.5rem;
+  width: min(7rem, 29%);
+  color: var(--brand);
+  opacity: 0.45;
+  rotate: 12deg;
+  /* Crece hacia dentro: si se sale por la derecha, el móvil ensancha la página. */
+  transform-origin: 100% 50%;
+}
+.escudo { width: 100%; }
+
+.titulo {
+  margin-bottom: var(--space-sm);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+}
+.nombre {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+.dato { color: var(--ui-text-muted); }
+/* "domingo, 15 de noviembre" */
+.dato::first-letter { text-transform: uppercase; }
+
+.acciones {
+  display: grid;
+  gap: var(--space-sm);
+  margin-top: var(--space-xl);
+}
+
+/* Primero se dibuja el visto y luego cae el sello. */
+@media (prefers-reduced-motion: no-preference) {
+  .visto path { animation: dibujar 0.4s ease-out 0.15s backwards; }
+  @keyframes dibujar { from { stroke-dashoffset: 1; } }
+
+  .sello { animation: estampar 0.3s cubic-bezier(0.5, 0, 0.9, 0.4) 0.55s backwards; }
+  @keyframes estampar { from { scale: 1.6; opacity: 0; } }
+}

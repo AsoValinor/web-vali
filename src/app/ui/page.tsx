@@ -8,6 +8,7 @@ import BotonDiscord from "@/components/BotonDiscord";
 import BotonInscripcion from "@/components/BotonInscripcion";
 import Carne from "@/components/Carne";
 import Flecha from "@/components/Flecha";
+import Hecho from "@/components/Hecho";
 import Icono from "@/components/Icono";
 import Plazas from "@/components/Plazas";
 import SelectorDia from "@/components/SelectorDia";
@@ -103,10 +104,10 @@ const SECCIONES_CON_MENU: [string, Estilos][] = [
 ];
 
 const FORMULARIOS_CSS = [
-  { nombre: "reserva", s: fReserva, exito: "Reserva hecha", enlace: "Ver las reservas del día" },
-  { nombre: "actividad", s: fActividad, exito: "Actividad registrada", enlace: "Ver las actividades abiertas" },
-  { nombre: "invitado", s: fInvitado, exito: "Invitado registrado", enlace: "Volver a la zona de socios" },
-  { nombre: "socio", s: fSocio, exito: "Solicitud enviada", enlace: null },
+  { nombre: "reserva", s: fReserva },
+  { nombre: "actividad", s: fActividad },
+  { nombre: "invitado", s: fInvitado },
+  { nombre: "socio", s: fSocio },
 ];
 
 function Seccion({ id, children }: { id: string; children: React.ReactNode }) {
@@ -607,7 +608,22 @@ export default function UiPage() {
         </Seccion>
 
         <Seccion id="estados">
-          {FORMULARIOS_CSS.map(({ nombre, s, exito, enlace }) => (
+          <Muestra titulo="Guardado" origen="src/components/Hecho.tsx">
+            <Hecho
+              titulo="Reserva hecha"
+              nombre="Torneo de Magic"
+              dia="2026-11-15"
+              acciones={
+                <>
+                  <Link href="/socios/reservas" className={claseBoton("principal")}>Ver las reservas del día<Flecha /></Link>
+                  <Link href="/socios/reservas/nueva" className={claseBoton("secundario")}>Reservar otro hueco</Link>
+                </>
+              }
+            >
+              17:00 – 21:00 · Sala grande
+            </Hecho>
+          </Muestra>
+          {FORMULARIOS_CSS.map(({ nombre, s }) => (
             <Muestra key={nombre} titulo={`Formulario de ${nombre}`} origen={`src/components/formulario-${nombre}.module.css`}>
               <div className={styles.pila}>
                 <div className={s.form}>
@@ -631,11 +647,6 @@ export default function UiPage() {
                       </div>
                     </div>
                   </fieldset>
-                </div>
-                <div className={s.success}>
-                  <h2 className={s.successTitle}>{exito}</h2>
-                  <p className={s.successText}>Se ha guardado correctamente.</p>
-                  {enlace && <Link href="/socios" className={claseBoton("secundario")}>{enlace}<Flecha /></Link>}
                 </div>
               </div>
             </Muestra>

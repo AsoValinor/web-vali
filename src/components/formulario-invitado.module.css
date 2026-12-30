@@ -76,41 +76,6 @@
   margin: 0 0 var(--space-lg);
 }
 
-/* --- Botón ------------------------------------------------------------ */
-
-/* --- Confirmación ------------------------------------------------------ */
-
-/* Éxito: el formulario se sustituye por este panel verde centrado;
-   mismo ancho que la tarjeta para que no salte el layout. */
-.success {
-  background: var(--status-success-soft);
-  border: 1px solid var(--status-success);
-  border-radius: var(--radius-card);
-  padding: var(--space-xl) var(--space-page);
-  text-align: center;
-}
-
-.successTitle {
-  font-size: var(--text-xl);
-  font-weight: var(--weight-bold);
-  color: var(--ui-text);
-  margin-bottom: var(--space-sm);
-}
-
-.successText {
-  color: var(--ui-text);
-  margin: 0 0 var(--space-lg);
-}
-
-/* Tras el aviso: otro invitado o volver. */
-.successAcciones {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-  max-width: 320px;
-  margin: 0 auto;
-}
-
 /* --- Móvil ------------------------------------------------------------ */
 
 /* Móvil: las dos columnas de `row` se apilan para que ningún campo

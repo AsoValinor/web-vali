@@ -78,46 +78,9 @@
   margin: 0 0 var(--space-lg);
 }
 
-/* --- Botón ------------------------------------------------------------ */
-
 /* "Volver sin guardar", debajo del botón de enviar (solo al editar). */
 .volver {
   margin-top: var(--space-md);
-}
-
-/* --- Confirmación ------------------------------------------------------ */
-
-/* Éxito: el formulario se sustituye por este panel verde centrado;
-   mismo ancho que la tarjeta para que no salte el layout. */
-.success {
-  background: var(--status-success-soft);
-  border: 1px solid var(--status-success);
-  border-radius: var(--radius-card);
-  padding: var(--space-xl) var(--space-page);
-  text-align: center;
-}
-
-.successTitle {
-  font-size: var(--text-xl);
-  font-weight: var(--weight-bold);
-  color: var(--ui-text);
-  margin-bottom: var(--space-sm);
-}
-
-.successText {
-  color: var(--ui-text);
-  margin: 0;
-}
-
-/* Tras la confirmación: salidas secundarias (volver al listado,
-   editar la reserva recién creada) en fila y con envoltura, para que
-   quepan en pantallas estrechas sin apretarse. */
-.successAcciones {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-md);
-  flex-wrap: wrap;
-  margin-top: var(--space-lg);
 }
 
 /* --- Móvil ------------------------------------------------------------ */
