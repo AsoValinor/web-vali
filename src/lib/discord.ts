@@ -1,3 +1,5 @@
+import { VISTA_PREVIA } from "@/lib/vista-previa";
+
 /**
  * Llamadas a la API de Discord (SOLO en el servidor).
  * Nunca llames a estas funciones desde un componente "use client":
@@ -122,6 +124,9 @@ export type SocioDiscord = {
  * SOLO se llama desde el servidor: el token del bot nunca sale de él.
  */
 export async function getSocios(): Promise<SocioDiscord[]> {
+  // La vista previa es pública: no enseña quién es socio.
+  if (VISTA_PREVIA) return [];
+
   const guildId = process.env.GUILD_ID;
   const socioRoleId = process.env.SOCIO_ROLE_ID;
 

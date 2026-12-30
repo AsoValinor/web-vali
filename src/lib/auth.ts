@@ -1,6 +1,8 @@
-import NextAuth from "next-auth";
+import { connection } from "next/server";
+import NextAuth, { type Session } from "next-auth";
 import Discord from "next-auth/providers/discord";
 import { getMiembroDiscord } from "@/lib/discord";
+import { SESION_DE_PRUEBA, VISTA_PREVIA } from "@/lib/vista-previa";
 
 /**
  * Configuración de Auth.js (v5) con el provider de Discord.
@@ -12,7 +14,12 @@ import { getMiembroDiscord } from "@/lib/discord";
  * - El callback `signIn` marca al usuario como Socio y devuelve `true`.
  *   La redirección según el rol la hace cada página destino.
  */
-export const { handlers, auth, signIn, signOut } = NextAuth({
+const {
+  handlers,
+  auth: authDiscord,
+  signIn,
+  signOut,
+} = NextAuth({
   providers: [
     Discord({
       clientId: process.env.DISCORD_CLIENT_ID,
@@ -90,3 +97,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
   },
 });
+
+export { handlers, signIn, signOut };
+
+/** La sesión de quien visita la página, o null si no ha entrado. */
+export async function auth(): Promise<Session | null> {
+  if (VISTA_PREVIA) {
+    // Leer la cookie es lo que hace que cada página se genere en cada visita.
+    // Aquí no se lee, y sin esto Next las dejaría fijas al compilar.
+    await connection();
+    return SESION_DE_PRUEBA;
+  }
+  return authDiscord();
+}

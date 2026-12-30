@@ -163,6 +163,7 @@ src/
     admision.ts            ← constantes y tipos de la admisión (sin "use server")
     reservas.ts            ← lógica de espacios y horarios (pura)
     inclinacion.ts         ← de los ángulos del móvil a la posición de la luz (pura)
+    vista-previa.ts        ← entrar sin Discord y sin datos, solo en la vista previa del rediseño
 
   types/next-auth.d.ts     ← extiende la sesión con isSocio/esJunta/discordId
 ```
