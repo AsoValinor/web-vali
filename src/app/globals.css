@@ -144,6 +144,10 @@
   from { opacity: 0; }
 }
 
+/* El hueco de la barra de desplazamiento siempre reservado: si no, al pasar de
+   una página corta a una larga todo se corre hacia la izquierda. */
+html { scrollbar-gutter: stable; }
+
 * {
   box-sizing: border-box;
   margin: 0;

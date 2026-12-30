@@ -6,7 +6,7 @@
    cabecera y el mismo contenedor; así no se duplica el código. */
 
 .page {
-  min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   background: var(--ui-bg);
