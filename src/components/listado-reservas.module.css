@@ -27,7 +27,9 @@
   font-weight: var(--weight-semibold);
   text-decoration: none;
 }
-.vistas a:hover { color: var(--ui-text); }
+@media (hover: hover) {
+  .vistas a:hover { color: var(--ui-text); }
+}
 .vistas a[aria-current] { background: var(--ui-surface); color: var(--brand); }
 .vistas a:focus-visible { outline: 2px solid var(--ui-text); outline-offset: -2px; }
 .vistas svg { width: 1rem; height: 1rem; }
@@ -107,10 +109,16 @@ details[open] > .plegable::after { rotate: 225deg; margin-bottom: -0.25rem; }
   overflow-wrap: anywhere;
   cursor: pointer;
 }
-.bloque:hover { background: color-mix(in srgb, var(--brand) 22%, var(--ui-surface)); }
+@media (hover: hover) {
+  .bloque:hover { background: color-mix(in srgb, var(--brand) 22%, var(--ui-surface)); }
+}
 .bloque.mia { background: var(--brand); color: var(--on-fill); }
-.bloque.mia:hover { background: var(--brand-hover); }
+@media (hover: hover) {
+  .bloque.mia:hover { background: var(--brand-hover); }
+}
 .bloque strong { font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+.bloque:active { background: color-mix(in srgb, var(--brand) 22%, var(--ui-surface)); }
+.bloque.mia:active { background: var(--brand-hover); }
 .bloque:focus-visible { outline: 2px solid var(--ui-text); outline-offset: 2px; }
 
 /* Detalle: abajo en el móvil, centrado con sitio. */

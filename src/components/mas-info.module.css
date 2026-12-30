@@ -15,7 +15,9 @@
 }
 .abrir::-webkit-details-marker { display: none; }
 .abrir svg { flex-shrink: 0; width: 1rem; height: 1rem; }
-.abrir:hover { color: var(--brand-hover); }
+@media (hover: hover) {
+  .abrir:hover { color: var(--brand-hover); }
+}
 .abrir:focus-visible {
   outline: 2px solid var(--ui-text);
   outline-offset: 2px;

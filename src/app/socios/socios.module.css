@@ -73,7 +73,10 @@
   font-weight: var(--weight-semibold);
   transition: background-color 0.15s ease;
 }
-.opcion:hover { background: var(--ui-surface-alt); }
+@media (hover: hover) {
+  .opcion:hover { background: var(--ui-surface-alt); }
+}
+.opcion:active { background: var(--ui-surface-alt); }
 .opcion:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
 .opcion svg {
   width: 1.75rem;

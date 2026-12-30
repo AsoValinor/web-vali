@@ -20,7 +20,9 @@
   font-size: var(--text-sm);
 }
 .indice a { padding: 0.35rem 0; color: var(--ui-text-muted); }
-.indice a:hover { color: var(--ui-text); }
+@media (hover: hover) {
+  .indice a:hover { color: var(--ui-text); }
+}
 
 .titulo { font-size: var(--text-2xl); color: var(--ui-text); }
 .entradilla {
@@ -108,7 +110,9 @@
   font-size: var(--text-sm);
   cursor: pointer;
 }
-.selectorBtn:hover { color: var(--ui-text); }
+@media (hover: hover) {
+  .selectorBtn:hover { color: var(--ui-text); }
+}
 .selectorBtn[aria-pressed="true"] { border-color: var(--ui-text); color: var(--ui-text); }
 
 @media (max-width: 800px) {

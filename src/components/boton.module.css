@@ -25,9 +25,13 @@
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease, scale 0.2s ease-out;
 }
-.boton:hover {
-  background: color-mix(in srgb, var(--c) 22%, var(--ui-surface));
-  color: var(--encima);
+/* Solo con ratón: en táctil el "encima" se queda pegado tras tocar, y al
+   cambiar de página pasa a lo que haya quedado debajo del dedo. */
+@media (hover: hover) {
+  .boton:hover {
+    background: color-mix(in srgb, var(--c) 22%, var(--ui-surface));
+    color: var(--encima);
+  }
 }
 .boton:active {
   background: color-mix(in srgb, var(--c) 30%, var(--ui-surface));
@@ -45,12 +49,17 @@
 .peligro { --c: var(--status-danger); }
 
 .boton.principal { background: var(--c); color: var(--on-fill); }
-.boton.principal:hover { background: var(--encima); }
+@media (hover: hover) {
+  .boton.principal:hover { background: var(--encima); }
+}
 .boton.principal:active { background: var(--pulsado); }
 
 /* Colores de Discord: iguales en los dos modos. */
 .boton.discord { background: var(--discord); color: var(--on-discord); }
-.boton.discord:is(:hover, :active) { background: var(--discord-hover); }
+@media (hover: hover) {
+  .boton.discord:hover { background: var(--discord-hover); }
+}
+.boton.discord:active { background: var(--discord-hover); }
 
 .ancho { width: 100%; }
 
@@ -93,7 +102,6 @@ svg.trazo {
   }
   .ancho.boton:active:not(:disabled) { scale: 0.985; }
 
-  /* Solo con ratón: en táctil el "encima" se queda pegado tras tocar. */
   @media (hover: hover) {
     .boton:hover .flecha { transform: translateX(calc(var(--avance) * 3px)); }
   }

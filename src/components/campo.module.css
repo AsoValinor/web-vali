@@ -52,7 +52,9 @@ fieldset > .campo:not(:last-child) { margin-bottom: var(--space-lg); }
 }
 .control::placeholder { color: var(--ui-text-muted); opacity: 1; }
 .control::-webkit-date-and-time-value { text-align: left; }
-.control:hover { background: color-mix(in srgb, var(--ui-surface-alt) 92%, var(--ui-text)); }
+@media (hover: hover) {
+  .control:hover { background: color-mix(in srgb, var(--ui-surface-alt) 92%, var(--ui-text)); }
+}
 .control[aria-invalid="true"] {
   --anillo: var(--status-danger);
   background: var(--status-danger-soft);

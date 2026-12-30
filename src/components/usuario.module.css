@@ -37,7 +37,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.usuario:hover .nombre { text-decoration: underline; text-underline-offset: 0.2em; }
+@media (hover: hover) {
+  .usuario:hover .nombre { text-decoration: underline; text-underline-offset: 0.2em; }
+}
 
 .avatar {
   flex: none;

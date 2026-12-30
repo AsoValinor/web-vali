@@ -101,8 +101,10 @@
   border-bottom: none;
 }
 
-.tabla tbody tr:hover td {
-  background: var(--ui-surface-alt);
+@media (hover: hover) {
+  .tabla tbody tr:hover td {
+    background: var(--ui-surface-alt);
+  }
 }
 
 /* El DNI se lee en columna: cifras tabulares y mayúsculas. */
