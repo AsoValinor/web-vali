@@ -471,8 +471,8 @@ export default function UiPage() {
                   Inicia sesión y comprobaremos si tienes el rol <strong>Socio</strong>.
                 </p>
                 <div className={noSocio.actions}>
-                  <BotonDiscord />
                   <Link href="/" className={claseBoton("secundario")}><Flecha atras />Volver al inicio</Link>
+                  <BotonDiscord />
                 </div>
                 <p className={noSocio.help}>
                   ¿Crees que es un error? Habla con un administrador del servidor.

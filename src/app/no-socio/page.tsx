@@ -71,6 +71,10 @@ export default async function NoSocioPage() {
           </div>*/}
 
           <div className={styles.actions}>
+            <Link href="/" className={claseBoton("secundario")}>
+              <Flecha atras />
+              Volver al inicio
+            </Link>
             {user ? (
               <Link href="/socios" className={claseBoton("secundario")}>
                 Reintentar acceso
@@ -78,10 +82,6 @@ export default async function NoSocioPage() {
             ) : (
               <BotonDiscord />
             )}
-            <Link href="/" className={claseBoton("secundario")}>
-              <Flecha atras />
-              Volver al inicio
-            </Link>
           </div>
 
           <p className={styles.help}>
